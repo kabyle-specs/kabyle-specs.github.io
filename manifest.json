@@ -17,7 +17,7 @@
     {
   "title": "Kabyle Grammatical Error Correction (GEC) Specification",
   "path": "specs/kabyle-gec-spec.md",
-  "summary": "Specification for a modular, low-resource grammatical error correction (GEC) system for Kabyle (Taqbaylit). Covers nominal state EL/EA, clitic segmentation and ordering, negation and ara disambiguation, orthographic normalization, lexical and dialectal variation, annotation compatible with morphological tokenization and UD/CoNLL-U, synthetic and human-validated training data, hybrid rule-based and statistical modeling, evaluation protocols, abstention, and anti-hallucination safeguards.",
+  "summary": "Specification for a modular, low-resource grammatical error correction (GEC) system for Kabyle (Taqbaylit). Covers  state EL/EA, clitic segmentation and ordering, negation and ara disambiguation, orthographic normalization, lexical and dialectal variation, annotation compatible with morphological tokenization and UD/CoNLL-U, synthetic and human-validated training data, hybrid rule-based and statistical modeling, evaluation protocols, abstention, and anti-hallucination safeguards.",
   "status": "draft",
   "updated": "2026-09-12"
     },
@@ -40,7 +40,7 @@
   "path": "specs/kabyle-nominal-state-specs.md",
   "summary": "Deterministic morphophonological mutation tables (masculine and feminine) and a binary syntactic trigger matrix for the Free State (Addad Ilelli) vs Construct State (Addad Amaruz) alternation, resolving the post-verbal subject / direct object ambiguity and the 'd' copula-vs-coordinator homograph. Documents a closed, non-derivable lexicalized class of invariable ta- feminines (taddart, tafat, tasa, tadla, tadimt, tasga; Naït-Zerrad 2001) pending corpus validation, plus a CI/CD minimal-pair test suite.",
   "status": "draft",
-  "updated": "2026-09-07"
+  "updated": "2026-12-04"
     },
     {
   "title": "Kabyle Pronouns and Clitics",
