@@ -13,8 +13,8 @@
 En kabyle (Taqbaylit, ISO 639-3 `kab`), le nom et l'adjectif connaissent une variation morphologique initiale fondamentale opposant deux états : **l'État Libre (*Addad ilelli*, EL / Abs)** et **l'État d'Annexion (*Addad amaruz*, EA / Cons)**. Loin d'être un simple ornement morphophonologique ou une déclinaison casuelle classique, cette opposition constitue le pivot syntaxique de la langue : elle identifie de manière non ambiguë le sujet post-verbal dans l'ordre de base VSO, marque la dépendance prépositionnelle, gouverne l'expansion génitive et résout les homographies fonctionnelles (notamment la particule `d`).
 
 Cette spécification formalise :
-1. Les règles morphophonologiques déterministes de mutation de l'initiale nominale ($EL \to EA$), en distinguant explicitement l'orthographe morphologique normative (**`NORM-2010`** : `yi-`, `u-`/`wa-`, `wu-`, `t-`/`te-`) de la tradition phonétique classique (**`PHON-CLAS`** : `yeCC-`, `weCC-`), accompagnées de leurs transcriptions IPA alignées sur `orthography2ipa`.
-2. L'interface graphie–phonie expliquant la réduction orale systématique en `[jəCC-]` des formes écrites normatives `yiCC-` (ex. *yixxamen* / *yexxamen* $\to$ `[jəχːɑmən]` vs. lecture littérale `[jɪχːɑmən]`).
+1. Les règles morphophonologiques déterministes de mutation de l'initiale nominale ($EL \to EA$), en distinguant explicitement l'orthographe morphologique normative (**`NORM-2010`** : `yi-`, `u-`/`wa-`, `wu-`, `t-`/`te-`) de la tradition phonétique classique (**`PHON-CLAS`** : `yeCC-`, `weCC-`), accompagnées de leurs transcriptions IPA vérifiées sur `orthography2ipa` (`7.145.1a2`).
+2. L'interface graphie–phonie expliquant la réduction orale systématique en `[jəCC-]` des formes écrites normatives `yiCC-` (ex. *yixxamen* / *yexxamen* $\to$ `[jəχːɑmən]` vs. sortie littérale `o2i` `[jɪχːɑmən]`).
 3. La matrice syntaxique binaire régissant l'alternance d'état, éliminant les hallucinations courantes des modèles neuronaux (inversion sujet/objet, calques prépositionnels).
 4. La désambiguïsation formelle de l'homographe `d` (copule ascriptive régissant l'EL vs. coordinateur régissant l'EA).
 5. Le schéma d'encodage pour Universal Dependencies via la feature officielle `Definite=Ind|Red`.
@@ -90,28 +90,28 @@ La présente spécification s'appuie sur le consensus établi par les travaux ma
 
 Dans la quasi-totalité des noms kabyles natifs, le passage de l'État Libre (*Addad ilelli*) à l'État d'Annexion (*Addad amaruz*) s'effectue par une modification de la voyelle initiale (pour les masculins) ou de la voyelle post-initiale (pour les féminins préfixés en $t-$).
 
-*(Note sur les transcriptions IPA : les transcriptions ci-dessous suivent les conventions kabyles de `orthography2ipa` — marqueur de longueur `ː` pour les géminées, relâchement `[ɪ, ʊ]` des voyelles hautes en syllabe fermée, spirantisation par défaut `[β, θ, ð, ðˤ, ç, ʝ]` hors géminées et positions post-sonantes comme `[rɡ]`, et allophonie `[ɑ]` au contact des uvulaires/emphatiques vs `[æ]` en contexte neutre.)*
+*(Note sur les transcriptions IPA : les transcriptions ci-dessous ont été vérifiées avec `orthography2ipa` v7.145.1a2 pour `kab` — marqueur de longueur `ː` pour les géminées, relâchement `[ɪ, ʊ]` des voyelles hautes en syllabe fermée, spirantisation `[β, θ, ð, ðˤ, ç, ʝ]` hors géminées et positions post-sonantes comme `[rɡ]` ou `[lk]`, et allophonie `[ɑ]` au contact des uvulaires/emphatiques vs `[æ]` en contexte neutre.)*
 
 ### 3.1 Noms masculins
 
-| Voyelle EL | Environnement phonologique | Mutation `NORM-2010` | Mutation `PHON-CLAS` | Exemples EL (`IPA`) | EA `NORM-2010` | EA `PHON-CLAS` | Prononciation orale attendue (IPA) |
+| Voyelle EL | Environnement phonologique | Mutation `NORM-2010` | Mutation `PHON-CLAS` | Exemples EL (`IPA o2i`) | EA `NORM-2010` | EA `PHON-CLAS` | Prononciation orale attendue (IPA) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`a-`** | Base $a + CC...$ (groupe consonantique ou géminée) | $a- \to \mathbf{u-}$ | $a- \to \mathbf{we-}$ | `axxam` `[ɑχːɑm]`<br>`aslem` `[æsləm]`<br>`aqcic` `[æqʃɪʃ]` | `uxxam`<br>`uslem`<br>`uqcic` | `wexxam`<br>`weslem`<br>`weqcic` | `[ʊχːɑm]` / `[wəχːɑm]`<br>`[ʊsləm]` / `[wəsləm]`<br>`[ʊqʃɪʃ]` / `[wəqʃɪʃ]` |
-| **`a-`** | Base $a + CVC...$ (consonne simple + voyelle pleine) | $a- \to \mathbf{u-}$ | $a- \to \mathbf{u-}$ | `adrar` `[æðrɑr]`<br>`afus` `[æfus]` | `udrar`<br>`ufus` | `udrar`<br>`ufus` | `[ʊðrɑr]`<br>`[ufus]` |
+| **`a-`** | Base $a + CC...$ (groupe consonantique ou géminée) | $a- \to \mathbf{u-}$ | $a- \to \mathbf{we-}$ | `axxam` `[ɑχːɑm]`<br>`aslem` `[æsləm]`<br>`aqcic` `[ɑqʃiʃ]` | `uxxam`<br>`uslem`<br>`uqcic` | `wexxam`<br>`weslem`<br>`weqcic` | `[ʊχːɑm]` / `[wəχːɑm]`<br>`[ʊsləm]` / `[wəsləm]`<br>`[ʊqʃiʃ]` / `[wəqʃiʃ]` |
+| **`a-`** | Base $a + CVC...$ (consonne simple + voyelle pleine) | $a- \to \mathbf{u-}$ | $a- \to \mathbf{u-}$ | `adrar` `[æðrær]`<br>`afus` `[æfus]` | `udrar`<br>`ufus` | `udrar`<br>`ufus` | `[ʊðrær]`<br>`[ufus]` |
 | **`a-`** | Mots courts, racines labiales ou voyelles stables | $a- \to \mathbf{wa-}$ | $a- \to \mathbf{wa-}$ | `aman` `[æmæn]`<br>`awal` `[æwæl]` | `waman`<br>`wawal` | `waman`<br>`wawal` | `[wæmæn]`<br>`[wæwæl]` |
 | **`a-`** | Alternance dialectale et lexicale documentée | $a- \to \mathbf{u-}$ (norm.) / `wa-` | $a- \to \mathbf{we-} / \mathbf{u-}$ | `argaz` `[ærɡæz]` | `urgaz` | `wergaz` / `urgaz` | `[ʊrɡæz]` / `[wərɡæz]` |
 | **`i-`** | Base $i + CV...$ (syllabe ouverte) | $i- \to \mathbf{yi-}$ | $i- \to \mathbf{yi-}$ | `isem` `[isəm]`<br>`izem` `[izəm]`<br>`iɣallen` `[iʁɑlːən]`<br>`iḍan` `[iðˤɑn]` | `yisem`<br>`yizem`<br>`yiɣallen`<br>`yiḍan` | `yisem`<br>`yizem`<br>`yiɣallen`<br>`yiḍan` | `[jisəm]`<br>`[jizəm]`<br>`[jiʁɑlːən]`<br>`[jiðˤɑn]` |
-| **`i-`** | Base $i + CC...$ (groupe consonantique ou géminée) | $i- \to \mathbf{yi-}$ *(invariant en écriture)* | $i- \to \mathbf{ye-}$ *(schwa écrit)* | `ixxamen` `[ɪχːɑmən]`<br>`irgazen` `[ɪrɡæzən]`<br>`ismawen` `[ɪsmæwən]`<br>`isnasen` `[ɪsnæsən]`<br>`irden` `[ɪrðən]` | `yixxamen`<br>`yirgazen`<br>`yismawen`<br>`yisnasen`<br>`yirden` | `yexxamen`<br>`yergazen`<br>`yesmawen`<br>`yesnasen`<br>`yerden` | `[jəχːɑmən]`<br>`[jərɡæzən]`<br>`[jəsmæwən]`<br>`[jəsnæsən]`<br>`[jərðən]` |
-| **`u-`** | Tous contextes (insertion de `w-`) | $u- \to \mathbf{wu-}$ | $u- \to \mathbf{wu-}$ | `ul` `[ul]`<br>`uccen` `[ʊtʃːən]` | `wul`<br>`wuccen` | `wul`<br>`wuccen` | `[wul]`<br>`[wʊtʃːən]` |
+| **`i-`** | Base $i + CC...$ (groupe consonantique ou géminée) | $i- \to \mathbf{yi-}$ *(invariant en écriture)* | $i- \to \mathbf{ye-}$ *(schwa écrit)* | `ixxamen` `[ɪχːɑmən]`<br>`irgazen` `[ɪrɡæzən]`<br>`ismawen` `[ɪsmæwən]`<br>`isnasen` `[ɪsnæsən]`<br>`irden` `[ɪrðən]` | `yixxamen`<br>`yirgazen`<br>`yismawen`<br>`yisnasen`<br>`yirden` | `yexxamen`<br>`yergazen`<br>`yesmawen`<br>`yesnasen`<br>`yerden` | `[jəχːɑmən]` *(o2i brut : `[jɪχːɑmən]`)*<br>`[jərɡæzən]` *(o2i brut : `[jɪrɡæzən]`)*<br>`[jəsmæwən]` *(o2i brut : `[jɪsmæwən]`)*<br>`[jəsnæsən]` *(o2i brut : `[jɪsnæsən]`)*<br>`[jərðən]` *(o2i brut : `[jɪrðən]`)* |
+| **`u-`** | Tous contextes (insertion de `w-`) | $u- \to \mathbf{wu-}$ | $u- \to \mathbf{wu-}$ | `ul` `[ul]`<br>`uccen` `[ʊʃːən]` | `wul`<br>`wuccen` | `wul`<br>`wuccen` | `[wul]`<br>`[wʊʃːən]` |
 
 ### 3.2 Noms féminins
 
 Les noms féminins commencent par le morphème discontinu $t-...(-t)$. La mutation d'état affecte la voyelle suivant le $t-$ initial :
 
-| Préfixe EL | Environnement phonologique | Mutation $EL \to EA$ | Exemples EL (`IPA`) | Exemple EA | Prononciation orale attendue (IPA) |
+| Préfixe EL | Environnement phonologique | Mutation $EL \to EA$ | Exemples EL (`IPA o2i`) | Exemple EA | Prononciation orale attendue (IPA) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`ta-`** | `ta + C₁V...` (consonne simple + voyelle ; chute régulière) | $ta- \to \mathbf{t-}$ + consonne | `tamurt` `[θæmʊrθ]`<br>`tameṭṭut` `[θæmətˤːʊθ]` | `tmurt`<br>`tmeṭṭut` | `[θmʊrθ]`<br>`[θmətˤːʊθ]` |
-| **`ta-`** | `ta + C₁C₂...` (géminée ou groupe de consonnes lourd) | $ta- \to \mathbf{te-}$ (maintien du schwa d'appui) | `taqcict` `[θɑqʃɪʃθ]`<br>`tagrest` `[θæɡrəsθ]` | `teqcict`<br>`tegrest` | `[θəqʃɪʃθ]`<br>`[θəɡrəsθ]` |
+| **`ta-`** | `ta + C₁V...` (consonne simple + voyelle ; chute régulière) | $ta- \to \mathbf{t-}$ + consonne | `tamurt` `[θæmʊrθ]`<br>`tameṭṭut` `[θæmətˤːuθ]` | `tmurt`<br>`tmeṭṭut` | `[θmʊrθ]`<br>`[θmətˤːuθ]` |
+| **`ta-`** | `ta + C₁C₂...` (géminée ou groupe de consonnes lourd) | $ta- \to \mathbf{te-}$ (maintien du schwa d'appui) | `taqcict` `[θɑqʃɪʃθ]`<br>`tagrest` `[θæʝrəsθ]` | `teqcict`<br>`tegrest` | `[θəqʃɪʃθ]`<br>`[θəʝrəsθ]` |
 | **`ti-`** | `ti + C₁V...` (syllabe ouverte ; chute de `i`) | $ti- \to \mathbf{t-}$ | `tilelli` `[θiləlːi]`<br>`tilawin` `[θilæwin]` | `tlelli`<br>`tlawin` *(parfois inv. `tilawin`)* | `[θləlːi]`<br>`[θlæwin]` / `[θilæwin]` |
 | **`ti-`** | `ti + C₁C₂...` (groupe consonantique ou géminée) | $ti- \to \mathbf{te-}$ (relâchement en schwa) | `tixxamin` `[θɪχːɑmin]`<br>`tislit` `[θɪsliθ]` | `texxamin`<br>`teslit` | `[θəχːɑmin]`<br>`[θəsliθ]` |
 | **`tu-`** | Invariable (stabilité du timbre vocalique $u$) | $tu- \to \mathbf{tu-}$ (invariable) | `tudert` `[θuðərθ]`<br>`tullas` `[θʊlːæs]`<br>`tuga` `[θuʝæ]` | `tudert`<br>`tullas`<br>`tuga` | `[θuðərθ]`<br>`[θʊlːæs]`<br>`[θuʝæ]` |
@@ -124,16 +124,16 @@ Les catégories suivantes **ne subissent jamais de mutation d'état** et conserv
    * `baba` (père), `yemma` (mère), `gma` (frère), `xali` (oncle maternel), `ɛemmi` (oncle paternel).
    * *Exemple* : *Yusa-d **baba*** (sujet post-verbal en forme identique à la citation).
 2. **Noms à initiale consonantique native constante** :
-   * `fad` `[fæd]` (soif), `laẓ` `[lɑzˤ]` (faim), `seksu` `[səksu]` (couscous).
+   * `fad` `[fæð]` (soif), `laẓ` `[lɑzˤ]` (faim), `seksu` (couscous).
    * *Exemple* : *Yewwi-t **laẓ***.
 3. **Noms à initiale $ta-$ constante sans chute** :
-   * `tala` `[θælæ]` (fontaine), `tama` `[θæmæ]` (côté).
+   * `tala` `[θælæ]` (fontaine), `tama` (côté).
    * *Exemple* : *ɣer **tala*** (pas de mutation en `*tla`).
 4. **Emprunts récents intégrés avec article arabe figé (`l-`, `ṣ-`, `ṭ-`)** :
    * `lweqt` (temps), `lqahwa` (café), `ṭṭabla` (table), `ssuq` (marché).
    * *Exemple* : *deg **ssuq***, *tasarut n **ṭṭabla***.
 5. **Noms féminins invariables en `ta-` (classe lexicalisée, Naït-Zerrad 2001)** :
-   * `taddart` `[θædːɑrθ]` (village), `tafat` `[θæfæθ]` (lumière), `tasa` `[θæsæ]` (foie), `tadimt` (couvercle), `tadla` (petite gerbe), `tasga` (côté/région).
+   * `taddart` `[θædːærθ]` (village), `tafat` `[θæfæθ]` (lumière), `tasa` `[θæsæ]` (foie), `tadimt` (couvercle), `tadla` (petite gerbe), `tasga` (côté/région).
    * Ces noms conservent leur forme d'État Libre à l'identique en contexte d'annexion, **sans aucune mutation de la voyelle initiale**, contrairement à des noms de structure syllabique apparemment comparable comme `tagrest` → `tegrest` (§3.2).
    * *Exemple* : *seg **taddart*** (jamais `*seg teddart`), *deg **tafat*** (jamais `*deg tefat`).
    * **Statut** : `LEXICALISÉ — NON DÉRIVABLE`. Cette liste doit être traitée comme un **lexique fermé à valider et compléter par comptage sur corpus** (voir §8, L05), et non comme le résultat d'une règle productive.
@@ -144,12 +144,12 @@ L'écart apparent entre `yixxamen` / `yexxamen` ou `uxxam` / `wexxam` ne corresp
 
 1. **Syllabation orale (`i + CV` vs. `i + CC`)** :
    * En syllabe ouverte (`i + CV`), `i` se maintient plein : *izem* → *yizem* `[jizəm]`, *iɣallen* → *yiɣallen* `[jiʁɑlːən]`.
-   * En syllabe fermée devant groupe biconsonantique ou géminée (`i + CC`), la voyelle initiale s'affaiblit naturellement en schwa `[ə]` à l'oral (alors qu'une lecture graphémique littérale produirait un `[ɪ]` relâché) : *yixxamen* / *yexxamen* → `[jəχːɑmən]`, *yisnasen* / *yesnasen* → `[jəsnæsən]`.
+   * En syllabe fermée devant groupe biconsonantique ou géminée (`i + CC`), la voyelle initiale s'affaiblit naturellement en schwa `[ə]` à l'oral (alors qu'une lecture graphémique littérale produit un `[ɪ]` relâché) : *yixxamen* / *yexxamen* → `[jəχːɑmən]`, *yisnasen* / *yesnasen* → `[jəsnæsən]`.
 2. **Position officielle des standards modernes (`NORM-2010`)** :
    * L'orthographe standardisée (Bouamara et al. 2005/2009 ; HCA 2010/2011 ; Éducation nationale ; presse APS ; Wikipédia/Wiktionnaire kabyles) écrit systématiquement `yi-` et `u-` afin de garantir une règle morphologique sans exception.
    * Elle précise toutefois explicitement que l'oral reste inchangé (HCA 2010, *Tamawt 1*, p. 226 ; manuel 3e AM : *« Ad nettaru : yirgazen, yimdanen xas neqqar-d [yergazen], [yemdanen] »*).
 3. **Conséquence pour `orthography2ipa` et les systèmes G2P** :
-   * Lorsqu'un moteur G2P graphémique sans contexte syntaxique reçoit directement `yixxamen` ou `yisnasen`, la règle générique de syllabe fermée produit **`[jɪχːɑmən]`** et **`[jɪsnæsən]`**, alors que les formes `yexxamen` et `yesnasen` produisent la prononciation orale cible **`[jəχːɑmən]`** et **`[jəsnæsən]`**. Un système G2P conforme au profil `G2P-TTS` doit donc projeter `#yiCC-` nominal vers `[jəCC-]` en lecture prioritaire.
+   * Vérifié sur `orthography2ipa 7.145.1a2` : lorsqu'un moteur G2P graphémique sans contexte syntaxique reçoit directement `yixxamen` ou `yisnasen`, la règle générique de syllabe fermée produit **`[jɪχːɑmən]`** et **`[jɪsnæsən]`**, alors que les formes `yexxamen` et `yesnasen` produisent la prononciation orale cible **`[jəχːɑmən]`** et **`[jəsnæsən]`**. Un système G2P conforme au profil `G2P-TTS` doit donc projeter `#yiCC-` nominal vers `[jəCC-]` en lecture prioritaire.
 
 ### 3.5 Profils de conformité pour les systèmes logiciels et éditoriaux
 
@@ -359,7 +359,7 @@ En accord avec la révision v0.7 de la *Spécification Kabyle Universal Dependen
 | **TS15** | `Deg lweqt-nni.` | `*Deg welweqt-nni.` | Invariable (emprunt avec article) | Pas de mutation sur les emprunts figés en `l-` |
 | **TS16** | `Yusa-d si taddart.` | `*Yusa-d si teddart.` | Invariable (classe lexicalisée Naït-Zerrad) | `taddart`, `tafat`, `tasa`, `tadla`, `tadimt`, `tasga` ne mutent jamais après préposition |
 | **TS17** | `Aṭas n yisnasen.` *(NORM-2010)* | `*Aṭas n isnasen.` | Norme `iCC-` (`NORM-2010`) | Sous `NORM-2010`, `isnasen` prend obligatoirement `yi-` |
-| **TS18** | `yixxamen` $\to$ `[jəχːɑmən]` *(G2P-TTS)* | `*[jiχːɑmən]` | Réduction orale `#yiCC-` | La voyelle fermée devant `CC` se réalise `[ə]` et non `[i]` |
+| **TS18** | `yixxamen` $\to$ `[jəχːɑmən]` *(G2P-TTS)* | `*[jɪχːɑmən]` / `*[jiχːɑmən]` | Réduction orale `#yiCC-` | La voyelle fermée devant `CC` se réalise `[ə]` à l'oral |
 | **TS19** | `yisnasen` / `yesnasen` $\to$ lemme `asnas` | *(échec sur `yesnasen`)* | Tolérance lexicale (`LEX-TOLERANT`) | Les deux variantes doivent converger vers le même lemme |
 | **TS20** | `seg tixxamin` $\to$ `seg texxamin` `[θəχːɑmin]` | `*seg txamin` | Féminin `ti + CC` | Maintien du schwa d'appui `te-` devant groupe consonantique/géminée |
 
@@ -392,7 +392,7 @@ En accord avec la révision v0.7 de la *Spécification Kabyle Universal Dependen
 | **L06** | **Prépositions régissant l'État Libre** (§4.2.4 : `ar`, `s` directionnel, `qbel`, `mebla`, `amzun d`) | `RÉSOLU (v0.2)` — confirmé par Naït-Zerrad (2001:54) et Mammeri (1990:93) | Vérifier sur corpus la fréquence de chaque préposition et la distinction `s` directionnel / `s` instrumental. Statut de l'exemple `ar azekka` (adverbe figé ?) toujours à trancher. |
 | **L07** | **`Definite=Ind` comme approximation de l'État Libre** (§1.2, §6.1) | Reconnu comme imparfait | Documenter cette réserve dans une future proposition de feature spécifique aux langues berbères auprès du consortium UD. |
 | **L07bis** | **Édition « Mammeri (1990 : 93) »** citée en §4.2.4 | Non identifiée précisément | Vérifier s'il s'agit d'une réédition, d'un tirage distinct de Mammeri (1976) ou d'un autre ouvrage avant la v0.4. |
-| **L08** | **Désambiguïsation nominale `#yiCC-` en G2P sans POS amont** | Ouvert (`v0.3`) | Un convertisseur purement lexical générant `[jɪCC-]` par défaut sur `#yiCC-` nécessite soit un étiquetage POS amont, soit un candidat lattice `[jəCC-]` prioritaire pour les substantifs pluriels. |
+| **L08** | **Désambiguïsation nominale `#yiCC-` en G2P sans POS amont** | Ouvert (`v0.3`) | Un convertisseur purement lexical générant `[jɪCC-]` par défaut sur `#yiCC-` (comme `orthography2ipa 7.145.1a2`) nécessite soit un étiquetage POS amont, soit un candidat lattice `[jəCC-]` prioritaire pour les substantifs pluriels. |
 | **L09** | **Néologismes en `iCC-` appris par l'écrit** | À mesurer (`v0.3`) | Évaluer empiriquement si certains locuteurs scolarisés prononcent `[jɪCC-]` sous l'influence de l'écrit sur les néologismes récents (informatique, droit). |
 
 ---
