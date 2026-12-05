@@ -72,7 +72,7 @@ Les langues à morphologie riche et à clitiques pronominaux (turc, arabe, grec,
 ### 2.1 Documents internes (Mokraoui 2026)
 - **Tokenizer morphologique** (spec v0.3) : segmentation des clitiques, affixes, préfixes dérivationnels.
 - **Conjugueur algorithmique** : 64 types morphologiques, 344K formes conjuguées (Bouamara 2026).
-- **G2P** : 34 graphèmes, règles de spirantisation/blocage.
+- **G2P** : 33 lettres natives (plus `p` et `v`, emprunts), règles de spirantisation/blocage.
 - **Corpus Tatoeba kabyle nettoyé** : 756 774 phrases, 4 881 741 tokens, validation linguistique GlotLID v3 + DistilBERT + MaskLID (Mokraoui 2026).
 
 ### 2.2 Treebank antérieur
