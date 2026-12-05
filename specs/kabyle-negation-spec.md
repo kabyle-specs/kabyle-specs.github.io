@@ -1,10 +1,10 @@
 # Kabyle negation specification
 
-**Version** : 0.2.0-draft
+**Version** : 0.3.0-draft
 
 **Date** : 2026-08-29
 
-**Statut** : DRAFT — amorce corrigée. Le noyau structural de la négation discontinue est établi, mais la particule postverbale `ara` est désormais traitée comme optionnelle et homographe, sur la base des données de Mettouchi (2001, 2021). Les règles fines restent des questions ouvertes marquées `needs-native-review`.
+**Statut** : DRAFT — amorce corrigée. Le noyau structural de la négation discontinue est établi, mais la particule postverbale `ara` est traitée comme non obligatoire, conditionnée et homographe, sur la base de Mettouchi (2021, §5), qui décrit les conditions de présence et d'absence (voir §3.1ter). Les règles fines restent des questions ouvertes marquées `needs-native-review`.
 
 **Dépendances** :
 - `kabyle-lemmatization-spec.md` (v1.3.2-rev ou ultérieure)
@@ -16,6 +16,15 @@
 
 ## Changelog
 
+**v0.3.0** (application de la littérature, 2026-12-04)
+- **Règle de `ara`** : réécriture de §2 d'après Mettouchi (2021, §5, JaLaLit 2/2021, 30-79). `ara` n'est ni obligatoire ni simplement optionnel : sa présence est conditionnée. Nouvelle section §3.1ter (table des contextes), promise dans le changelog v0.2.0 mais absente jusqu'ici.
+- **Attribution corrigée** : le chiffre « ~52 % présent / ~48 % absent » n'apparaît pas dans l'article de 2021 ; il provient de la présentation de Mettouchi (2014), qui renvoie à ses travaux de 2000, 2001 et 2009a. Référence ajoutée en §9.
+- **Exemples UD** : `zwiʤ` (digramme IPA U+02A4) remplacé par `zwiǧ` (6 occurrences) ; l'exemple 2 est reclassé comme serment négatif (cf. Mettouchi 2021, ex. 11, 22, 66), cas sans `ara`, et non comme négation « standard ».
+- **Fonction B de `ara`** : note ajoutée sur le relativiseur irréalis (Mettouchi 2021, ex. 24 et 36) ; étiquette `AoristModal` à réexaminer.
+
+**v0.2.1** (correction mécanique, 2026-12-04)
+- **Renumérotation** : le code `HOMOGRAPHE_ARA_MISCLASSIFIED` passe de E013 à **E014**, car E013 était déjà attribué par `kabyle-lemmatization-spec.md` (`RULE_SINGLE_SOURCE`, v1.3.2-rev). Aucune autre règle modifiée.
+
 **v0.2.0** (correction majeure — 2026-08-29)
 - **Correction critique** : `ara` n'est plus présenté comme obligatoire dans la négation discontinue. Elle est désormais traitée comme un renforcement postverbal optionnel (présent dans ~52 % des négations en corpus, absent dans ~48 % selon Mettouchi 2021).
 - **Homographe** : introduction du statut d'homographe pour `ara` (négation vs. particule modale aoriste / subordination relative).
@@ -23,7 +32,7 @@
 - **Négations non verbales** : ajout de `mačči` et `ulac` dans l'inventaire des items négatifs (§5.1), avec renvoi documenté.
 - **Mise à jour UD** : ajout des deux fonctions de `ara` dans la représentation proposée (§6).
 - **Nouvelle référence** : Mettouchi (2001, 2021), Encyclopédie berbère (2015).
-- **Nouveau code d'erreur** : E013 `HOMOGRAPHE_ARA_MISCLASSIFIED`.
+- **Nouveau code d'erreur** : `HOMOGRAPHE_ARA_MISCLASSIFIED` (publié sous le numéro E013 en v0.2.0 ; renuméroté E014 en v0.2.1).
 
 **v0.1.0** (amorce)
 - Établissement du noyau structural : négation discontinue `ur … ara`.
@@ -51,20 +60,20 @@ Ce document ne duplique pas les règles déjà posées dans `kabyle-lemmatizatio
 
 ## 2. Fait établi : négation verbale discontinue
 
-La négation verbale kabyle est **discontinue** : elle est formée d'un élément préverbal obligatoire et d'un élément postverbal qui encadrent le verbe. L'élément postverbal est **optionnel** dans de nombreux contextes ; seul l'élément préverbal est le négateur proprement dit (Mettouchi 2021 : §4).
+La négation verbale kabyle est **discontinue** : elle est formée d'un élément préverbal obligatoire et d'un élément postverbal qui encadrent le verbe. L'élément postverbal est **non obligatoire** et sa présence est **conditionnée** (voir §3.1ter) ; seul l'élément préverbal est le négateur proprement dit (Mettouchi 2021 : §4).
 
 **Structure générale** :
 
 ```text
-ur + verbe au prétérit négatif (+ ara optionnel)
+ur + verbe au prétérit négatif (+ ara conditionné, voir §3.1ter)
 ```
 
 | Particule | Position | Obligation | Lemme | Statut |
 |-----------|----------|------------|-------|--------|
 | `ur` | préverbal | obligatoire | `ur` | verified |
-| `ara` | postverbal | optionnel (conditionnée, voir §3.1bis) | `ara` | verified (homographe) |
+| `ara` | postverbal | non obligatoire ; conditionné (voir §3.1ter) | `ara` | verified (homographe) |
 
-> **Note critique** : Contrairement à une description simplifiée, `ara` n'est **pas** un constituant obligatoire de la négation. Son absence ne supprime pas la polarité négative de la clause. La négation est portée par `ur` + le stem verbal négatif. `ara` fonctionne comme un renforcement postverbal (postneg) en cours de grammaticalisation (Mettouchi 2001, 2021).
+> **Note critique** : Contrairement à une description simplifiée, `ara` n'est **pas** un constituant obligatoire de la négation. Son absence ne supprime pas la polarité négative de la clause. La négation est portée par `ur` + le stem verbal négatif. `ara` est un marqueur postverbal d'origine nominale en cours de grammaticalisation : ce n'est ni le second élément d'un morphème discontinu, ni un simple renforcement, mais un élément qui ancre le jugement négatif de façon référentielle, interactionnelle ou syntaxique (Mettouchi 2021 §5.2).
 
 ---
 
@@ -130,6 +139,35 @@ Le token `ara` est un **homographe** : deux lemmes fonctionnels distincts partag
 ```
 
 > **Source** : La fonction modale de `ara` est attestée dans la littérature berbériste comparative (Encyclopédie berbère 2015 : « particules modales de l'aoriste » ; Mettouchi 2001 : grammaticalisation de `ara` dans la subordination relative). Son statut reste `candidate` dans le kabyle central en l'absence d'attestation directe dans le corpus Tatoeba ou le CorpAfroAs.
+
+> **Note v0.3.0** : Mettouchi (2021, ex. 24 et 36) glose `ara` comme relativiseur irréalis (`REL.IRR`) dans des relatives positives (par exemple « une femme qui nous tiendra compagnie »). La fonction B ci-dessus recouvre vraisemblablement cet emploi : l'étiquette `AoristModal` et le statut `candidate` sont à réexaminer. `[À VALIDER — locuteur natif]`
+
+### 3.1ter Conditions de présence et d'absence de `ara`
+
+> **Source** : Mettouchi (2021, §5) pour le kabyle central (nord-ouest) ; synthèse antérieure dans Mettouchi (2014, présentation), d'après ses travaux de 2000, 2001 et 2009a. Statut : `documented` (littérature). Exemples en orthographe standard : `[À COMPLÉTER — locuteur natif]`.
+
+**Principe.** Seul `ur` est le négateur proprement dit. `ara` est un marqueur postverbal d'origine nominale (« chose »), en cours de grammaticalisation, qui ancre l'énoncé négatif dans la situation, dans l'interaction ou comme proposition indépendante. Les contextes sans `ara` sont des contextes marqués, ce qui donne l'impression que sa présence est la situation par défaut. Environ 48 % des négations de corpus oral sont sans `ara` (Mettouchi 2014).
+
+| Contexte | `ara` | Remarque | Réf. 2021 |
+|----------|-------|----------|-----------|
+| Négation factuelle d'une proposition principale | présent en règle générale | cas perçu comme par défaut | §5, §3.1 |
+| Condition négative introduite par `ma` | **obligatoire** | `ur` seul est impossible | §5.2.1 |
+| Complétive négative de `ilaq` (déontique), y compris négation remontée (`ur ilaq ara ad …`) | **obligatoire** | | §5.2.2 |
+| Réponse ou énoncé négatif informatif | présent | pose la proposition comme factuelle et « négociable » (terrain commun) | §5.2.3 |
+| Prohibitif et hortatif négatif | présent dans tous les exemples cités | caractère obligatoire non établi par la source | §3.2, §3.5 |
+| Serment négatif, négation absolue ou hyperbolique | **absent** | pic de F0 sur `ur` ; `ara` possible avec « par Dieu » en unité intonative séparée, mais alors lecture réaliste seulement (pas de futur) | §5.1.1 |
+| Indéfini sujet ou objet (`yiwen`, `kra`, nom de quantité minimale) | **absent** | ajouter `ara` donne une lecture spécifique et référentielle | §5.1.2 |
+| Coordination négative | **absent** | avec `ara`, la coordination se perd | §5.1.3 |
+| Subordination négative (type « sans que… ») | **absent** | lien prosodique ; avec `ara`, la proposition devient indépendante | §5.1.4 |
+| Relative restrictive négative | selon la lecture | sans `ara` : antécédent non spécifique (fréquent dans les proverbes) ; avec `ara` : spécifique ; `ara` impossible sous `ulac` | §5.1.5 |
+
+**Conséquences pour les pipelines.**
+- Génération : ne pas ajouter `ara` par défaut ; suivre la table. Pour une phrase factuelle principale, `ara` est attendu ; pour les cas « absent », il change le sens.
+- Correction (GEC) : ne pas signaler l'absence de `ara` hors des contextes obligatoires ; signaler `ma ur …` sans `ara` et la complétive de `ilaq` sans `ara`.
+- Annotation (UD) : la présence ou l'absence de `ara` ne modifie pas `Polarity=Neg` porté par la clause (voir §6).
+- Dialectes : cette distribution décrit le kabyle central ; en kabyle oriental et en tasahlit, d'autres renforts postverbaux (`ani`, `ula`…) sont attestés et `ara` est moins grammaticalisé (Mettouchi 2021 §7.2).
+
+---
 
 ### 3.2 Non-fusion avec le verbe
 
@@ -271,26 +309,26 @@ La négation ne doit jamais créer un lemme verbal distinct, sauf cas lexicalis�
 #### Exemple 1 — Négation standard avec `ara`
 
 ```text
-ur t-zwiʤ ara
+ur t-zwiǧ ara
 NEG SBJ3.SG.F-marry:PFVNEG POSTNEG
 "Elle n'était pas mariée"
 ```
 
 - `ur` → `PART` + `Polarity=Neg`
-- `t-zwiʤ` (prétérit négatif) → lemme `zwiʤ`, `Polarity=Neg` sur le verbe
+- `t-zwiǧ` (prétérit négatif) → lemme `zwiǧ`, `Polarity=Neg` sur le verbe
 - `ara` → `PART` + `Polarity=Neg` (fonction A, renforcement négatif)
 
-#### Exemple 2 — Négation standard sans `ara`
+#### Exemple 2 — Négation sans `ara` (serment)
 
 ```text
-ur=dd zwiʤ-ɣ
+ur=dd zwiǧ-ɣ
 NEG=PROX marry:PFVNEG-SBJ.1SG
 "Je jure de ne pas me marier"
 ```
 
 - `ur` → `PART` + `Polarity=Neg`
-- `zwiʤ-ɣ` → lemme `zwiʤ`, `Polarity=Neg`
-- Pas de `ara` : la polarité négative est pleinement assurée par `ur` + stem négatif.
+- `zwiǧ-ɣ` → lemme `zwiǧ`, `Polarity=Neg`
+- Pas de `ara` : serment négatif (Mettouchi 2021, §3.2 et §5.1.1, ex. 11, 22, 66). `ur` seul porte la négation (pic de F0 sur `ur` à l'oral) ; la polarité négative est pleinement assurée par `ur` + stem négatif.
 
 #### Exemple 3 — `ara` en fonction modale aoriste (homographe, non négatif)
 
@@ -318,9 +356,9 @@ Codes d'erreur pertinents (repris de `kabyle-lemmatization-spec.md` §7bis, avec
 | E007 | `NEGATIVE_APOPHONY_UNVERIFIED` | Apophonie négative non vérifiable (§4) | `kabyle-lemmatization-spec.md` §7bis |
 | E009 | `AMBIGUOUS_LEMMA` | Plusieurs lemmes candidats pour un item négatif | `kabyle-lemmatization-spec.md` §7bis |
 | E012 | `NEGATION_ITEM_NOT_IN_INVENTORY` | Item négatif rencontré en corpus mais absent de l'inventaire de §5.1 | **présent document** |
-| E013 | `HOMOGRAPHE_ARA_MISCLASSIFIED` | Le token `ara` est tagué comme négatif dans un contexte sans `ur`, ou comme modal dans un contexte avec `ur` | **présent document** |
+| E014 | `HOMOGRAPHE_ARA_MISCLASSIFIED` | Le token `ara` est tagué comme négatif dans un contexte sans `ur`, ou comme modal dans un contexte avec `ur` | **présent document** |
 
-> **Note de cohérence inter-spécifications** : Le code E012 est réservé à la spécification de négation. Il n'est pas utilisé par `kabyle-lemmatization-spec.md`, qui laisse E012 vacant (cf. `kabyle-lemmatization-spec.md` §7bis : « E012 — Réservé par kabyle-negation-spec.md »). Le code E013 est nouveau en v0.2.0. Aucun conflit de numérotation n'existe entre les documents.
+> **Note de cohérence inter-spécifications** : Le code E012 est réservé à la spécification de négation ; `kabyle-lemmatization-spec.md` le laisse vacant (cf. son §7bis). Le code E013 est attribué à `kabyle-lemmatization-spec.md` (`RULE_SINGLE_SOURCE`) ; le code E014 (`HOMOGRAPHE_ARA_MISCLASSIFIED`) est propre au présent document depuis la v0.2.1. Aucun conflit de numérotation connu entre les documents.
 
 ---
 
@@ -334,7 +372,7 @@ La négation doit être évaluée séparément, dans le cadre du jeu de test dé
 - taux d'erreur de l'apophonie négative, par type morphologique (une fois §4.1 rédigé) ;
 - taux de confusion entre négation verbale discontinue et les autres items négatifs de §5.1 ;
 - taux de formes négatives non résolues (renvoyant à `E012`) ;
-- **taux de désambiguïsation correcte de l'homographe `ara`** (renvoyant à `E013`).
+- **taux de désambiguïsation correcte de l'homographe `ara`** (renvoyant à `E014`).
 
 ---
 
@@ -344,6 +382,7 @@ La négation doit être évaluée séparément, dans le cadre du jeu de test dé
 
 - Mettouchi, A. (2001). « La grammaticalisation de ara en kabyle, négation et subordination relative », dans *Travaux du CerLiCO* n°14, Col G. et Roulland D. (eds), P.U. Rennes, pp. 215-235.
 - Mettouchi, A. (2021). *Negation in Kabyle (Berber)*. JaLaLit (Journal of African Languages and Literatures) n° 2, pp. 30-79. https://doi.org/10.6092/jalalit.v2i2.8059
+- Mettouchi, A. (2014). *Negation in Berber: an overview*. Présentation, workshop « Negation in Ancient Egyptian », Paris, 11-13 décembre 2014. https://llacan.cnrs.fr/sites/mettouchi/pub/Negation_in_Berber_Mettouchi_Workshop_on_Negation_Egyptian_Paris2014.pdf (source du chiffre ~48 % de négations sans `ara`, d'après Mettouchi 2000, 2001, 2009a).
 - Encyclopédie berbère (2015). « Participe (formes régionales) », document 43, en ligne sur https://journals.openedition.org/encyclopedieberbere/3160
 
 ### Sources reprises de `kabyle-lemmatization-spec.md` §9
