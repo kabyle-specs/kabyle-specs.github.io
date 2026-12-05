@@ -50,7 +50,7 @@ Elle ne couvre pas encore :
 
 ### 2.1 Documents internes (Mokraoui 2026)
 - **Conjugueur algorithmique** : paradigmes des 64 types morphologiques, règles du schwa (Règle 14), collision dentale `tett-` (Règle 15.2), supplétisme (`efk`, `ini`, `ecč`).
-- **G2P** : inventaire des 34 graphemes, règles de spirantisation/blocage, schwa épenthétique.
+- **G2P** : inventaire graphémique (33 lettres natives, plus `p` et `v` pour les emprunts), règles de spirantisation/blocage, schwa épenthétique.
 - **Expression du temps** : particules `D`, `u`, `ɣiṛ`, `swaswa` (traitées ici comme tokens indépendants de niveau phrastique).
 
 ### 2.2 Bedar, Quellec & Voeltzel (2021) — Paradigme clitique
