@@ -70,6 +70,8 @@ Le kabyle est fondamentalement **aspectuel**, non temporel. L'évaluation porte 
 > **Mise à jour empirique v2.0 (Aoriste Intensif Négatif)** :
 > La théorie (Règle 4b) suggérait une formation par préfixation de `n-` (ex : `nettcuddu`). L'audit empirique prouve que les **formes conjuguées** utilisent la particule `ur ... ara` comme les autres aspects. Le préfixe `n-` s'applique **uniquement au participe négatif**, et non au paradigme verbal fini.
 
+> **Note (correction, 4 décembre 2026)** : dans les tableaux ci-dessus, `ur ... ara` est la forme canonique de la négation factuelle d'une proposition principale. `ara` n'est pas obligatoire dans tous les contextes (serments, indéfinis, coordination et subordination négatives, relatives) et il est obligatoire dans d'autres (condition en `ma`, complétive de `ilaq`). Voir `kabyle-negation-spec.md` §3.1ter, d'après Mettouchi (2021, §5).
+
 ### 1.3 Forme de Base (Lemme) et Forme Canonique
 - **Lemme** : Impératif à la 2e personne du singulier (ex : `ad t-aru-ḍ` → `aru`).
 - **Forme Canonique d'Observation** : 3e personne du singulier féminin (préfixe `t-`, suffixe zéro) pour visualiser les alternances thématiques.
