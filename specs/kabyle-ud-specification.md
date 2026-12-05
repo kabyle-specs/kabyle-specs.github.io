@@ -379,7 +379,7 @@ Le marqueur `ara` irréalis/participe (§5.2.2bis) reste un **token unique sépa
 
 **Statut de la source** : partiellement sourcé. Les trois articles McGill WP 26.1 (Fahloune, Baier, Achab 2020) désignent `ur` comme une *particule*, ce qui exclut AUX mais ne tranche pas entre ADV et PART. Mettouchi a des travaux dédiés à `ara` (2001, 2004) qui n'ont pas encore été consultés en texte intégral — cf. §12, L2. **Le titre de Mettouchi (2001), « La grammaticalisation de ara en kabyle, négation et subordination relative », suggère fortement que cette source traite précisément de la distinction développée en §5.2.2bis ci-dessous — lecture prioritaire pour la v0.8.**
 
-**Important — ne pas confondre avec le `ara` irréalis (§5.2.2bis)** : cette section ne couvre que l'emploi de `ara` comme second membre de la négation discontinue `ur ... ara`, où il co-apparaît systématiquement avec `ur` dans la même proposition. Tout `ara` apparaissant sans `ur` dans la même proposition relève très probablement de l'autre fonction — voir la règle de désambiguïsation en §5.2.2bis.
+**Important — ne pas confondre avec le `ara` irréalis (§5.2.2bis)** : cette section ne couvre que l'emploi de `ara` comme second membre de la négation discontinue `ur ... ara`, où il est toujours accompagné de `ur` dans la même proposition (la réciproque est fausse : `ur` peut apparaître sans `ara`, voir `kabyle-negation-spec.md` §3.1ter). Tout `ara` apparaissant sans `ur` dans la même proposition relève très probablement de l'autre fonction — voir la règle de désambiguïsation en §5.2.2bis.
 
 ```
 1   ur   ur   ADV   _   Polarity=Neg   3   advmod   _   _
@@ -404,7 +404,7 @@ Le marqueur `ara` irréalis/participe (§5.2.2bis) reste un **token unique sépa
 
 `ara` recouvre en réalité deux morphèmes distincts, à ne jamais confondre :
 
-1. **`ara` négatif** (§5.2.2) : second membre de la négation discontinue `ur ... ara`, co-occurrent obligatoire de `ur` dans la même proposition. UPOS `ADV`, feature `Polarity=Neg`, relation `advmod`.
+1. **`ara` négatif** (§5.2.2) : second membre de la négation discontinue `ur ... ara`, toujours accompagné de `ur` dans la même proposition (mais `ara` n'est pas obligatoire après `ur`, voir `kabyle-negation-spec.md` §3.1ter). UPOS `ADV`, feature `Polarity=Neg`, relation `advmod`.
 
 2. **`ara` irréalis/participe** (ce paragraphe) : apparaît (a) dans les subordonnées temporelles ou conditionnelles introduites par `mi`, `asmi`, `ma`, où il marque un futur/irréalis (« quand..., lorsque... [événement futur ou hypothétique] ») ; et (b) comme marqueur du **participe positif de l'aoriste**, en alternance avec le participe négatif marqué par `ur n(e)-`. N'apparaît **jamais** avec `ur` dans la même proposition et ne porte **aucune** valeur de négation — la proposition où il figure est pleinement affirmative.
 
@@ -413,7 +413,7 @@ Le marqueur `ara` irréalis/participe (§5.2.2bis) reste un **token unique sépa
 - *Asmi ara yili yisem d asemmad...* — « Quand le nom est un complément... » (même construction)
 - *ara yafgen* — « qui volera » (participe aoriste positif, face au participe négatif *ur nufig* « qui ne vole pas »)
 
-**Justification linguistique du homographe (et non d'un simple polysémie d'un même marqueur)** : dans la négation discontinue `ur ... ara`, `ara` n'a pas de sens propre — c'est un renforçateur obligatoire de la négation portée par `ur`, sans lien synchronique transparent avec le futur/irréalis. Dans les constructions `mi ara` / `asmi ara` / au participe positif de l'aoriste, `ara` porte au contraire une valeur modale-temporelle autonome (irréalis, futur), totalement indépendante de la polarité de la phrase. Le fait que les deux emplois partagent l'étiquette graphique et probablement une origine diachronique commune (grammaticalisation, cf. le titre de Mettouchi 2001) n'empêche pas qu'ils doivent être traités, du point de vue de l'annotation synchronique UD, comme deux unités fonctionnelles distinctes — de la même manière que UD distingue systématiquement les homographes fonctionnellement différents dans d'autres langues (ex. l'anglais *that* complémenteur vs. déterminant démonstratif).
+**Justification linguistique du homographe (et non d'un simple polysémie d'un même marqueur)** : dans la négation discontinue `ur ... ara`, `ara` n'a pas de sens propre — c'est un marqueur postverbal non obligatoire et conditionné (Mettouchi 2021 §5), qui ancre la négation portée par `ur`, sans lien synchronique transparent avec le futur/irréalis. Dans les constructions `mi ara` / `asmi ara` / au participe positif de l'aoriste, `ara` porte au contraire une valeur modale-temporelle autonome (irréalis, futur), totalement indépendante de la polarité de la phrase. Le fait que les deux emplois partagent l'étiquette graphique et probablement une origine diachronique commune (grammaticalisation, cf. le titre de Mettouchi 2001) n'empêche pas qu'ils doivent être traités, du point de vue de l'annotation synchronique UD, comme deux unités fonctionnelles distinctes — de la même manière que UD distingue systématiquement les homographes fonctionnellement différents dans d'autres langues (ex. l'anglais *that* complémenteur vs. déterminant démonstratif).
 
 **Décision d'annotation — [À VALIDER, confiance modérée]** :
 
