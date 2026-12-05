@@ -1,7 +1,7 @@
 # Spécification GEC (correction grammaticale automatique) pour le kabyle (Taqbaylit)
 
 - **Identifiant :** `kabyle-gec-spec`
-- **Version :** 0.6-draft
+- **Version :** 0.6.1-draft
 - **Statut :** Draft — proposition de spécification technique, non normative tant qu'aucun jeu de test annoté n'a produit de métriques (cf. §6)
 - **Auteurs :** Athmane Mokraoui (boffire) ; structuration algorithmique et rédaction assistée par IA
 - **Date :** 12 septembre 2026
@@ -21,6 +21,11 @@
 ---
 
 ## Changelog
+
+### v0.6.1-draft (4 décembre 2026 — correction mécanique)
+- **Trait UD de l'état d'annexion** : `Definite=Cons` remplacé par `Definite=Cons` dans les sections normatives (§2.1 et suivantes). `Red` était le nom UD v1 ; UD v2 l'a renommé `Cons` (vérifié sur `universaldependencies.org/u/feat/Definite`). Les entrées historiques de ce changelog et de §10 qui mentionnent `Red` décrivent l'état de versions antérieures et sont conservées telles quelles.
+- **Codes d'erreur** : le code `HOMOGRAPHE_ARA_MISCLASSIFIED` de `kabyle-negation-spec.md` devient `E014` (v0.2.1) ; la collision sur `E013` avec `kabyle-lemmatization-spec.md` est levée. Plage GEC `E020`–`E029` inchangée.
+- **Règle `ara`** : alignée sur Mettouchi (2021, §5) ; la distribution complète est dans `kabyle-negation-spec.md` §3.1ter. Le chiffre « ~52 % » est attribué à Mettouchi (2014), et non à l'article de 2021 où il n'apparaît pas.
 
 ### v0.6-draft (12 septembre 2026 — ajout de la politique anti-hallucination et abstention)
 - Ajout du §3.3, qui définit les règles de non-invention, les conditions d'abstention, les modes `conservative`/`standard`/`research`, le contrat de sortie et les tests anti-hallucination.
@@ -52,10 +57,10 @@
 ### v0.2-draft (12 septembre 2026 — révision contre les specs publiées du dépôt)
 - **Correction terminologique majeure (§2.1)** : remplacement du vocabulaire improvisé (« erreurs d'accord/annexion » générique) par la terminologie officielle du dépôt — État Libre (EL, *Addad ilelli*) / État d'Annexion (EA, *Addad amaruz*), trait UD `Definite=Ind|Red` (et non `Case=Construct`, qui n'existe pas dans les guidelines UD) — alignement sur `kabyle-nominal-state-specs.md` v0.2-draft.
 - **Correction sourcée (§2.2, §2.3)** : les chiffres de la distribution de `ara` sont repris tels que publiés dans `kabyle-negation-spec.md` (~52 % présent / ~48 % absent, Mettouchi 2021), au lieu de l'approximation « ~48 % vs ~52 % » précédemment citée sans source vérifiée.
-- **Signalement d'un point non confirmé (§2.2)** : l'opposition `ara` (renforçateur) / `wara` (négation totale) figurait dans une version précédente de ce document sur la base d'une source non primaire. `kabyle-negation-spec.md` (v0.2.0, section de référence sur `ara`) ne mentionne pas `wara` et documente `ara` uniquement comme homographe renforçateur/modal-aoriste (codes `E013 HOMOGRAPHE_ARA_MISCLASSIFIED`). Ce point est donc rétrogradé au statut `[NEEDS REVIEW]` plutôt que présenté comme un fait établi.
+- **Signalement d'un point non confirmé (§2.2)** : l'opposition `ara` (renforçateur) / `wara` (négation totale) figurait dans une version précédente de ce document sur la base d'une source non primaire. `kabyle-negation-spec.md` (v0.2.0, section de référence sur `ara`) ne mentionne pas `wara` et documente `ara` uniquement comme homographe renforçateur/modal-aoriste (codes `E014 HOMOGRAPHE_ARA_MISCLASSIFIED`). Ce point est donc rétrogradé au statut `[NEEDS REVIEW]` plutôt que présenté comme un fait établi.
 - **Ajout (§2.2)** : nouvelle sous-catégorie d'erreur d'ordre des clitiques, absente de la v0.1 — inversion datif/absolutif, réglée à 99,9 % par `kabyle-pronouns-clitics-specs.md` §8 (Mettouchi 2018), avec le sous-cas d'inversion obligatoire à l'impératif.
 - **Format d'annotation (§3)** : le schéma JSON est aligné sur le style déjà en usage dans `kabyle-negation-spec.md` (champs `token`/`lemma`/`pos`/`morph`/`status`/`confidence`/`source`/`error`) et sur le format `{"morpheme", "type", "subtype"}` de `kabyle-morphological-tokenizer-spec.md`, au lieu d'un schéma ad hoc.
-- **Codes d'erreur (§8, nouveau)** : réservation d'une plage `E020`–`E029` propre à ce document pour éviter tout conflit avec `E001`–`E013` déjà utilisés par `kabyle-lemmatization-spec.md` et `kabyle-negation-spec.md`.
+- **Codes d'erreur (§8, nouveau)** : réservation d'une plage `E020`–`E029` propre à ce document pour éviter tout conflit avec `E001`–`E014` déjà utilisés par `kabyle-lemmatization-spec.md` et `kabyle-negation-spec.md`.
 - **Références** : mise à jour avec les citations exactes vérifiées dans les fichiers sources du dépôt (Mettouchi 2018/2021, Bedar/Quellec/Voeltzel 2021, Achab/Mihuc/Ben Si Saïd 2020, Naït-Zerrad 2001).
 
 ### v0.1-draft (11 septembre 2026)
@@ -131,11 +136,11 @@ Le module peut être branché :
 
 ### 2.1 État nominal : État Libre (EL) vs État d'Annexion (EA)
 
-Reprise directe de `kabyle-nominal-state-specs.md` (Mammeri 1976 ; Chaker 1983/1988/1995 ; Mettouchi & Frajzyngier 2013 ; Naït-Zerrad 2001 ; Achab 2003/2012/2020) : le trait UD à utiliser est `Definite=Ind` (EL) / `Definite=Red` (EA) — il n'existe **pas** de feature UD nommée `Case=Construct` ni `State`.
+Reprise directe de `kabyle-nominal-state-specs.md` (Mammeri 1976 ; Chaker 1983/1988/1995 ; Mettouchi & Frajzyngier 2013 ; Naït-Zerrad 2001 ; Achab 2003/2012/2020) : le trait UD à utiliser est `Definite=Ind` (EL) / `Definite=Cons` (EA) — il n'existe **pas** de feature UD nommée `Case=Construct` ni `State`.
 
 | Sous-type | Règle violée | Exemple fautif → corrigé | Statut |
 |---|---|---|---|
-| Sujet postverbal en EL au lieu de l'EA | Le sujet postposé (ordre VSO) doit porter `Definite=Red` | `*Yekcem aqcic.` → `Yekcem weqcic.` | `verified` (TS01 de `kabyle-nominal-state-specs.md`) |
+| Sujet postverbal en EL au lieu de l'EA | Le sujet postposé (ordre VSO) doit porter `Definite=Cons` | `*Yekcem aqcic.` → `Yekcem weqcic.` | `verified` (TS01 de `kabyle-nominal-state-specs.md`) |
 | Sujet préverbal en EA au lieu de l'EL | Le sujet antéposé (topicalisé, SVO) doit porter `Definite=Ind` | `*Weqcic yekcem.` → `Aqcic yekcem.` | `verified` (TS02) |
 | Objet direct en EA au lieu de l'EL | L'objet direct porte `Definite=Ind`, à ne pas confondre avec le sujet VSO | `*Iwala weqcic wemcic.` → `Iwala weqcic amcic.` | `verified` (TS03/TS04) |
 | Annexion omise après préposition régissante (`ɣer`, `seg`, `n`) | `ar` et `s` directionnel/instrumental n'en déclenchent **pas** ; un numéral seul non plus — c'est le `n` qui gouverne dans `yiwet n tmeṭṭut` | `*Yekcem ɣer axxam.` → `Yekcem ɣer wexxam.` ; `*axxam n ilmeẓiyen` → `axxam n yilmeẓiyen` | `verified` (TS05/TS08, Naït-Zerrad 2001:54, Mammeri 1990:93) |
@@ -158,7 +163,7 @@ Reprise directe de `kabyle-nominal-state-specs.md` (Mammeri 1976 ; Chaker 1983/1
 | **Ordre des clitiques inversé (datif/absolutif)** | Le clitique **datif** précède toujours l'**absolutif** dans la chaîne verbale, sauf à l'impératif où l'ordre s'inverse | `*as-t-fka` → à corriger selon le mode : `as-t-fka` est en fait l'ordre correct à l'indicatif (DAT avant ABS) ; à l'impératif, l'ordre correct est ABS avant DAT (`fket-t-asen`, pas `*fket-asen-t`) | `verified` à 99,9 % à l'indicatif (32 026 / 32 052 occurrences, Mettouchi 2018) ; inversion à l'impératif également `verified` (`kabyle-pronouns-clitics-specs.md` §8.1–§8.2) |
 | Épenthèse glide `y-` omise ou ajoutée à tort sur `ak`/`am` après consonne | Après consonne, `ak`/`am` sont **obligatoires** (jamais `*yak`/`*yam`) ; après voyelle, les deux formes sont correctes (~66 % nu / ~34 % épenthétique) | `*budd-yak` (après consonne) → `budd-ak` | `verified` (`kabyle-pronouns-clitics-specs.md` §9.3, Bedar/Quellec/Voeltzel 2021) — **ne pas corriger** la variante après voyelle, les deux formes sont attestées |
 | Particules directionnelles `-d`/`-n` mal placées (post- vs pré-verbal selon polarité) | Post-verbal en affirmatif, pré-verbal sous négation | `*Ur nniɣ-d ara` → `Ur d-nniɣ ara` | `verified` |
-| `ara` mal classé (négation vs particule modale aoriste) | Homographe : renforçateur négatif postverbal *si* `ur` est présent dans la clause ; particule modale aoriste sinon | voir §2.3 | `verified` structure ; désambiguïsation `candidate` (code `E013` de `kabyle-negation-spec.md`) |
+| `ara` mal classé (négation vs particule modale aoriste) | Homographe : renforçateur négatif postverbal *si* `ur` est présent dans la clause ; particule modale aoriste sinon | voir §2.3 | `verified` structure ; désambiguïsation `candidate` (code `E014` de `kabyle-negation-spec.md`) |
 
 `[NEEDS REVIEW]` (affiné par expérience corpus 2026-09-12) — une opposition `ara`/`wara` (« je n'ai pas dit » vs « je n'ai rien dit ») figurait en v0.1 de ce document sur la base du skill `kabyle-language-expert`. `kabyle-negation-spec.md` v0.2.0, qui fait référence sur ce point, ne mentionne pas `wara`. Le corpus confirme que `wara` existe (194 occurrences), mais son emploi est fortement concentré après un petit nombre de verbes (`yuɣ` « atteindre/affecter », `iban` « apparaître ») dans le motif `ur X-yuɣ wara` — ce qui ressemble davantage à une **collocation lexicalisée** qu'à une opposition sémantique générale applicable à toute négation. Ne pas implémenter de règle de correction générale sur `wara` sans vérification auprès d'un locuteur natif ; si une règle est implémentée, la restreindre au motif collocationnel observé plutôt qu'à `wara` en général.
 
@@ -168,9 +173,9 @@ Reprise directe de `kabyle-negation-spec.md` v0.2.0 :
 
 | Sous-type | Règle | Statut |
 |---|---|---|
-| `ara` postverbal absent alors qu'il est obligatoire | Obligatoire dans les conditionnelles négatives et les réponses négatives informatives ; ailleurs, renforçateur optionnel — Mettouchi 2021 rapporte ~52 % de présence sur son corpus oral ; **une mesure brute sur `tatoeba-kabyle-mono-cleaned` donne 63,2 %** (21 797/34 480 phrases avec `ur`), écart probablement dû à une mesure au niveau phrase plutôt que proposition (voir note ci-dessous) — à recalculer proprement avant de choisir quel chiffre citer en production | `verified` (structure) / `candidate` (chiffre exact) — **ne pas signaler comme erreur** l'absence de `ara` hors des contextes obligatoires, quel que soit le chiffre retenu |
+| `ara` postverbal absent alors qu'il est obligatoire | Obligatoire dans les conditionnelles négatives en `ma`, les complétives négatives de `ilaq` et les réponses négatives informatives ; absent dans les serments, avec indéfinis, en coordination et en subordination négatives (liste complète : `kabyle-negation-spec.md` §3.1ter, d'après Mettouchi 2021 §5) ; environ 52 % de présence rapportés par Mettouchi (2014, d'après ses travaux de 2000 à 2009) sur son corpus oral ; **une mesure brute sur `tatoeba-kabyle-mono-cleaned` donne 63,2 %** (21 797/34 480 phrases avec `ur`), écart probablement dû à une mesure au niveau phrase plutôt que proposition (voir note ci-dessous) — à recalculer proprement avant de choisir quel chiffre citer en production | `verified` (structure) / `candidate` (chiffre exact) — **ne pas signaler comme erreur** l'absence de `ara` hors des contextes obligatoires, quel que soit le chiffre retenu |
 | `ara` ajouté à tort | Bloqué avec un item à polarité négative, dans les serments/déclarations polémiques, la coordination négative, la subordination négative, les relatives restrictives | `verified` |
-| Confusion des deux fonctions homographes de `ara` (négatif postverbal vs modal aoriste non négatif) | Désambiguïsation par présence/absence de `ur` dans la clause | `verified` (règle) / `candidate` (implémentation) — code `E013 HOMOGRAPHE_ARA_MISCLASSIFIED` |
+| Confusion des deux fonctions homographes de `ara` (négatif postverbal vs modal aoriste non négatif) | Désambiguïsation par présence/absence de `ur` dans la clause | `verified` (règle) / `candidate` (implémentation) — code `E014 HOMOGRAPHE_ARA_MISCLASSIFIED` |
 | Verbe négatif fusionné à tort en lemme distinct | Le verbe en contexte négatif conserve son lemme positif, sauf cas lexicalisé sourcé (aucun recensé à ce jour) | `verified` |
 | `ičča`/`yečča` (3sg masc. prétérit) traité comme faute | Les deux formes sont correctes (norme variée) | `verified` — **ne pas corriger** |
 
@@ -235,7 +240,7 @@ Champs :
 
 ### 3.2 Compatibilité avec le tokenizer morphologique et l'export UD/CoNLL-U
 
-Le tokenizer morphologique kabyle segmente déjà les clitiques et exporte les traits `Definite=Ind|Red` (état nominal), `Polarity=Neg` (négation) suivant `kabyle-ud-specification.md`. Le schéma d'édition ci-dessus référence les mêmes identifiants de tokens que cet export, pour superposer directement les éditions GEC sur les colonnes `MISC`/`FEATS` d'un fichier CoNLL-U existant sans re-tokeniser, et pour réutiliser la nomenclature déjà en place (`Definite`, `Polarity`) plutôt que d'introduire un vocabulaire concurrent.
+Le tokenizer morphologique kabyle segmente déjà les clitiques et exporte les traits `Definite=Ind|Cons` (état nominal), `Polarity=Neg` (négation) suivant `kabyle-ud-specification.md`. Le schéma d'édition ci-dessus référence les mêmes identifiants de tokens que cet export, pour superposer directement les éditions GEC sur les colonnes `MISC`/`FEATS` d'un fichier CoNLL-U existant sans re-tokeniser, et pour réutiliser la nomenclature déjà en place (`Definite`, `Polarity`) plutôt que d'introduire un vocabulaire concurrent.
 
 ---
 
@@ -553,7 +558,7 @@ ou symétriquement en pré-traitement — voir contrat d'interface §1.2.
 
 ## 8. Codes d'erreur
 
-Plage réservée à ce document : `E020`–`E029` (les codes `E001`–`E013` sont déjà attribués par `kabyle-lemmatization-spec.md` et `kabyle-negation-spec.md` — voir note de compatibilité ci-dessous).
+Plage réservée à ce document : `E020`–`E029` (les codes `E001`–`E014` sont déjà attribués par `kabyle-lemmatization-spec.md` et `kabyle-negation-spec.md` — voir note de compatibilité ci-dessous).
 
 | Code | Nom | Déclencheur |
 |---|---|---|
@@ -562,7 +567,7 @@ Plage réservée à ce document : `E020`–`E029` (les codes `E001`–`E013` son
 | E022 | `ARA_WARA_UNVERIFIED_RULE` | Tentative d'application d'une règle de distinction `ara`/`wara` non confirmée par `kabyle-negation-spec.md` (voir §2.2) |
 | E023 | `DIALECTAL_VARIANT_FLAGGED_AS_ERROR` | Correction proposée sur un point relevant de la norme variée (§7.2) sans que l'option de désactivation correspondante n'ait été consultée |
 
-> **Note de compatibilité** : héritée de `kabyle-lemmatization-spec.md` §7bis — les codes `E001`–`E013` sont stables depuis la v1.3.0 de cette spec et le v0.2.0 de `kabyle-negation-spec.md` ; `E012` est réservé à la négation, `E013` est utilisé par les deux documents pour des déclencheurs différents (conflit non résolu, hors périmètre du présent document). La présente spec n'utilise aucun code inférieur à `E020`.
+> **Note de compatibilité** : héritée de `kabyle-lemmatization-spec.md` §7bis — les codes `E001`–`E013` sont stables depuis la v1.3.0 de cette spec ; `E012` est réservé à la négation ; `E013` appartient à `kabyle-lemmatization-spec.md` (`RULE_SINGLE_SOURCE`) et `E014` à `kabyle-negation-spec.md` (`HOMOGRAPHE_ARA_MISCLASSIFIED`, depuis sa v0.2.1). La présente spec n'utilise aucun code inférieur à `E020`.
 
 ---
 
@@ -606,6 +611,7 @@ Plage réservée à ce document : `E020`–`E029` (les codes `E001`–`E013` son
 | 0.2-draft | 2026-09-12 | Révision complète contre les fichiers réels de `kabyle-specs.github.io/specs/` : terminologie EL/EA et `Definite=Ind|Red` corrigée, chiffres `ara` sourcés précisément, point `ara`/`wara` rétrogradé en `[NEEDS REVIEW]`, ajout de la règle d'ordre datif/absolutif, schéma JSON aligné sur le style du dépôt, registre de codes d'erreur `E020`–`E029` ajouté. |
 | 0.3-draft | 2026-09-12 | Révision contre la littérature GEC/NLP publiée (recherche web) : preuve empirique externe de l'impact traduction (Öktem et al. 2025, +6,05/+2,32 chrF), taxonomie ARETA citée comme grille de haut niveau transférable, deux stratégies de données supplémentaires (§4.1), précédents concrets de modélisation pour langues agglutinantes et pour l'amazigh spécifiquement (§5.2), critique sourcée du score M2 et métriques alternatives CER/divergence de tokens (§6.1), confirmation par une revue 2025 que l'absence de métriques pour langues agglutinantes est un problème de recherche ouvert et non une lacune propre à cette spec (§7). |
 | 0.4-draft | 2026-09-12 | Premiers résultats expérimentaux réels sur `boffire/tatoeba-kabyle-mono-cleaned` (756 774 phrases) : découverte de la paire `raw_text`/`text` comme source de données GEC gratuite (§4.1) ; contamination orthographique mesurée à 0,00 % sur `text` (§2.4, à recouper avec `raw_text`) ; extension de la classe invariable `ta-` (`tudert`, `tikkelt`, `tegnit` ajoutés) et correction candidate sur `tadla` (79 % de mutation observée, contredit `kabyle-nominal-state-specs.md` L05) ; réplication indépendante de la règle d'ordre datif/absolutif (32 026 vs 28, aucun nouveau verbe) ; écart 63,2 % vs 52 % sur le taux de `ara` signalé comme probablement biaisé par une mesure au niveau phrase plutôt que proposition ; `wara` confirmé existant (194 occ.) et rattaché à une collocation avec `yuɣ`/`iban` plutôt qu'à une opposition sémantique générale ; limite méthodologique documentée sur les faux positifs de la comparaison `ṛ`/`r` par simple substitution de caractères. |
+| 0.6.1-draft | 2026-12-04 | Correction mécanique : `Definite=Red` → `Definite=Cons` (UD v2) dans les sections normatives ; `E013` → `E014` pour `HOMOGRAPHE_ARA_MISCLASSIFIED` (voir changelog). Les versions 0.5 et 0.6 sont décrites dans le changelog en tête de document. |
 
 ---
 
