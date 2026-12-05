@@ -12,7 +12,7 @@
 
 ## Résumé
 
-Le kabyle (Taqbaylit, code ISO 639-3 `kab`) possède un système phonologique caractéristique du berbère nordique, dont la marque distinctive est la **spirantisation** (assourdissement des occlusives lâches en fricatives) et une riche allophonie vocalique conditionnée par l'environnement consonantique. Ce document expose la spécification complète du grapheme-to-phoneme (G2P) pour l'alphabet latin berbère standard (INALCO 1996), avec un inventaire graphemique de 34 lettres, des règles allophoniques détaillées, et douze limites documentées pour les extensions futures.
+Le kabyle (Taqbaylit, code ISO 639-3 `kab`) possède un système phonologique caractéristique du berbère nordique, dont la marque distinctive est la **spirantisation** (assourdissement des occlusives lâches en fricatives) et une riche allophonie vocalique conditionnée par l'environnement consonantique. Ce document expose la spécification complète du grapheme-to-phoneme (G2P) pour l'alphabet latin berbère standard (INALCO 1996), avec un inventaire graphémique de 33 lettres natives (plus `p` et `v`, réservées aux emprunts), des règles allophoniques détaillées, et douze limites documentées pour les extensions futures.
 
 **Mots-clés** : kabyle, taqbaylit, phonologie, API, spirantisation, allophonie, G2P, orthography2ipa, TTS, ASR.
 
@@ -85,7 +85,7 @@ Sessions de jugement de locuteur natif (Athmane Mokraoui) pour la spirantisation
 
 ## 3. Inventaire graphemique
 
-Le kabyle standard utilise l'alphabet latin berbère de 34 lettres (INALCO 1996). Ce document couvre l'ensemble des graphemes simples et géminés.
+Le kabyle standard utilise l'alphabet latin berbère de 33 lettres (Chaker, INALCO 1996). Les lettres `p` et `v`, réservées aux emprunts, sont hors de ce décompte mais figurent dans les tableaux ci-dessous. Ce document couvre l'ensemble des graphemes simples et géminés.
 
 ### 3.1 Voyelles et semi-voyelles
 
