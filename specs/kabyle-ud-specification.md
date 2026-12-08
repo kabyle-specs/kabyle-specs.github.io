@@ -1,12 +1,17 @@
 # Kabyle Universal Dependencies — Specification v1.0
 
 **Author:** Athmane Mokraoui (boffire)
+
 **Date:** 8 December 2026 (original specification v0.7: 17 August 2026)
 
 **Language:** Kabyle (Taqbaylit), ISO 639-3 `kab`, Latin script.
+
 **Framework:** Universal Dependencies v2.
+
 **Status:** DRAFT — normative sections are §§1–9. Annexes are informative.
+
 **Scope:** tokenization, UPOS, morphological features, dependency relations, and conformance tests for Kabyle UD annotation.
+
 **Precedence:** in case of conflict between this document and any earlier draft (v0.7–v0.9), this document prevails.
 
 ---
