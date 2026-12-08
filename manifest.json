@@ -5,7 +5,7 @@
   "path": "specs/kabyle-collation-spec.md",
   "summary": "Alphabetical ordering and collation rules for Kabyle (Taqbaylit): 33-letter sequence with Ɛ placed after A and Ɣ after Q, base-letter-then-modified-letter rule, geminate handling, loanword letter positions (O/P/V), and ready-to-use ICU/CLDR and glibc kab_DZ implementation rules.",
   "status": "draft",
-  "updated": "2026-08-22"
+  "updated": "2026-12-08"
     },
     {
       "title": "Kabyle Spirantization and Status of Letter B vs V",
