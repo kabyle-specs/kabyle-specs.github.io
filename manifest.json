@@ -26,7 +26,7 @@
   "path": "specs/dallet_lexicon_canonical_spec.md",
   "summary": "Canonical data model for transforming Jean-Marie Dallet's digitized Kabyle-French dictionary into a traceable, interoperable lexical resource.",
   "status": "draft",
-  "updated": "2026-09-11"
+  "updated": "2026-12-08"
     },
     {
       "title": "Taqbaylit-ToBI: Prosodic and Intonation Specification",
