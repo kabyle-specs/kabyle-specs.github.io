@@ -1,8 +1,11 @@
 # Propositions d'amélioration — Spécification du lexique canonique Dallet–Kabyle
 
 **Document de travail pour la v0.3**
+
 **Base :** Spécification v0.2.0 du 2026-09-11
+
 **Date de rédaction :** 2026-12-08
+
 **Statut :** Proposition — ne remplace pas la v0.2 tant qu'elle n'est pas validée
 
 ---
