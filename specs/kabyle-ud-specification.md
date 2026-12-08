@@ -384,11 +384,11 @@ This mapping is a working convention of this specification. It MUST be applied c
 ### 8.4 Worked example: restrictive relative, perfective
 
 ```conllu
-# text = Taqcict-nni i y-ldi-n tawwurt tṛuḥ
+# text = Taqcict-nni i yeldin tawwurt tṛuḥ
 # "The girl who opened the door has left."
 1	Taqcict-nni	taqcict	NOUN	_	Gender=Fem|Number=Sing|Case=Nom	5	nsubj	_	_
 2	i	i	SCONJ	_	_	3	mark	_	_
-3	y-ldi-n	ldi	VERB	_	VerbForm=Part	1	acl:relcl	_	_
+3	yeldin	ldi	VERB	_	VerbForm=Part	1	acl:relcl	_	_
 4	tawwurt	tawwurt	NOUN	_	Gender=Fem|Number=Sing|Case=Acc	3	obj	_	_
 5	tṛuḥ	ṛuḥ	VERB	_	Gender=Fem|Mood=Ind|Number=Sing|Person=3|VerbForm=Fin	0	root	_	_
 ```
