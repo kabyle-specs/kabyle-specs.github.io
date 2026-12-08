@@ -138,11 +138,11 @@
 **Verb form under negation:** imperfective or negative perfective. The aorist is excluded from declarative negation, except in the negative optative (`awər` + aorist).
 
 ```conllu
-# text = Ur yekcem ara w-qcic.
+# text = Ur yekcim ara weqcic.
 1	ur	ur	ADV	_	Polarity=Neg	2	advmod	_	_
 2	yekcem	ekcem	VERB	_	Gender=Masc|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	0	root	_	_
 3	ara	ara	ADV	_	Polarity=Neg	2	advmod	_	_
-4	w-qcic	qcic	NOUN	_	Gender=Masc|Number=Sing|Case=Nom	2	nsubj	_	_
+4	weqcic	qcic	NOUN	_	Gender=Masc|Number=Sing|Case=Nom	2	nsubj	_	_
 5	.	.	PUNCT	_	_	2	punct	_	_
 ```
 
@@ -215,14 +215,14 @@ Variant B corresponds to the spelling `a ra` attested in cleft aorist constructi
 **MUST NOT:** confuse complementizer `i` / `a` with dative `i` (`ADP`), free-state prefix `a-`, vocative `a`, or presentative `a`.
 
 ```conllu
-# text = D nekk a ra y-ldi-n tabburt
+# text = D nekk a ra yeldin tawwurt
 # "It is me who will open the door." — spelling "a ra" as in the source
 1	D	d	AUX	_	PartType=Cop	2	cop	_	_
 2	nekk	nekk	PRON	_	Number=Sing|Person=1|PronType=Prs	0	root	_	_
 3	a	a	SCONJ	_	_	5	mark	_	_
 4	ra	ra	PART	_	_	5	advmod	_	_
-5	y-ldi-n	ldi	VERB	_	VerbForm=Part	2	acl:relcl	_	_
-6	tabburt	tabburt	NOUN	_	Gender=Fem|Number=Sing|Case=Acc	5	obj	_	_
+5	yeldin	ldi	VERB	_	VerbForm=Part	2	acl:relcl	_	_
+6	tawwurt	tawwurt	NOUN	_	Gender=Fem|Number=Sing|Case=Acc	5	obj	_	_
 ```
 
 **Note:** this example preserves the source spelling `a ra`. Under default §5.2, a surface `ara` in the same construction is annotated as one `SCONJ` token; the `a` + `ra` split here is Variant B (§5.2.1).
@@ -367,9 +367,9 @@ This mapping is a working convention of this specification. It MUST be applied c
 ### 8.3 Worked example: VSO transitive
 
 ```conllu
-# text = Yefka w-qcic aɣrum i wemcic.
+# text = Yefka weqcic aɣrum i wemcic.
 1	Yefka	efk	VERB	_	Gender=Masc|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	0	root	_	_
-2	w-qcic	qcic	NOUN	_	Gender=Masc|Number=Sing|Case=Nom	1	nsubj	_	_
+2	weqcic	qcic	NOUN	_	Gender=Masc|Number=Sing|Case=Nom	1	nsubj	_	_
 3	aɣrum	aɣrum	NOUN	_	Gender=Masc|Number=Sing|Case=Acc	1	obj	_	_
 4	i	i	ADP	_	_	5	case	_	_
 5	wemcic	emcic	NOUN	_	Gender=Masc|Number=Sing|Case=Dat	1	iobj	_	_
@@ -398,15 +398,15 @@ Every annotator MUST pass the following tests before annotating. Each test names
 
 | ID | Sentence | Rule checked |
 |---|---|---|
-| T01 | `Yekcem w-qcic.` | VSO, `nsubj` |
-| T02 | `W-qcic yekcem.` | Preverbal subject |
+| T01 | `Yekcem weqcic.` | VSO, `nsubj` |
+| T02 | `Weqcic yekcem.` | Preverbal subject |
 | T03 | `Yefka-yas lqahwa i Xira.` | Doubling → `expl` (§6.3) |
 | T04 | `D lweḥda.` | Copula → `AUX` + `cop` (§4.1) |
-| T05 | `Ur yekcem ara w-qcic.` | Negation → `ADV` + `Polarity=Neg` (§5.1) |
+| T05 | `Ur yekcim ara weqcic.` | Negation → `ADV` + `Polarity=Neg` (§5.1) |
 | T06 | `win i d-yekksen.` | Relative, perfective `i` (§5.4) |
-| T07 | `D nekk a y-leddi-n tabburt.` | Cleft, imperfective `a` (§5.4) |
+| T07 | `D nekk a yeldin tawwurt.` | Cleft, imperfective `a` (§5.4) |
 | T08 | `deg inegmirs.` | Preposition = 1 token (§2.2) |
-| T09 | `axxam n w-qcic.` | Possession / genitive |
+| T09 | `axxam n weqcic.` | Possession / genitive |
 | T10 | `lbiru-ines` | Possessive clitic split (§2.2) |
 | T11 | Coordination with `neɣ` | `CCONJ` + `cc` + `conj` |
 | T12 | `A nnbi !` | Vocative; do not confuse `a` homographs (§5.4) |
@@ -416,13 +416,13 @@ Every annotator MUST pass the following tests before annotating. Each test names
 | T16 | `Mačči d aqdim.` | Ascriptive negation (§5.3) |
 | T17 | `Ḥaṭan a Amina.` | Presentative — **unspecified; flag, do not guess** |
 | T18 | `Yettawi lqahwa i wemcic.` | Aspect convention (§7.5) |
-| T19 | `Yettwaqqen w-qcic.` | Passive convention (§7.5) |
+| T19 | `Yettwaqqen weqcic.` | Passive convention (§7.5) |
 | T20 | `Yekcem ɣer wexxam.` | Annexed state (§7.4) |
 | T21 | `Ssiweḍ lqahwa i wemcic.` | Integrated loanword |
 | T22 | `Mi ara yili yisem d unti.` | Irrealis `ara` → `SCONJ`, no `Polarity=Neg` (§5.2) |
 | T23 | `argaz ara yafgen` | Irrealis `ara` + participle → `acl`, no `Mood` (§5.2, §7.1) |
 | T24 | `Ur yekcem ara.` vs `Mi ara yili...` | Minimal pair: negative vs irrealis `ara` (§5.1 vs §5.2) |
-| T25 | `D nekk a ra y-ldi-n tabburt` | Cleft aorist, `a ra` (§5.4) |
+| T25 | `D nekk a ra yeldin tawwurt` | Cleft aorist, `a ra` (§5.4) |
 | T26 | `ašu ara n-əčč` | Irrealis relativizer (§5.2) |
 | T27 | `ma d aqdim nɣ mačči d aqdim` | Ascriptive negation in coordination (§5.3) |
 
