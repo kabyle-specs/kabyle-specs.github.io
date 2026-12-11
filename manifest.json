@@ -40,7 +40,7 @@
       "path": "specs/taqbaylit-tobi.md",
       "summary": "Autosegmental-Metrical (AM/ToBI) prosodic framework for Kabyle (Taqbaylit): Intonation Units (UI) demarcation, boundary tones (L-L%, L-H%, H-H%), focus-driven pitch excursion (L+H* with post-focal compression in clefts), phrasal head prominence, 5-level break index hierarchy (0 to 4) strictly modeling clitic cohesion and genitive construct state (addad amaruz), and acoustic duration ratios (geminates ×1.8–2.3, pre-pausal lengthening) for neural TTS (FastSpeech 2, VITS) and ASR alignment.",
       "status": "draft",
-      "updated": "2026-09-09"
+      "updated": "2026-12-11"
     },
     {
   "title": "Kabyle Nominal State Opposition (Addad Ilelli vs Addad Amaruz)",
