@@ -148,6 +148,19 @@ Restent ouverts (sources externes requises, pas du nettoyage) :
 - **D-04 reste** : 390 `<impf>` sans accord (334 ambigus + 56 inconnus) — table de paradigme sourcée requise.
 - **O-05 `sni`** : seulement si source avec paradigme fournie.
 
+### 0.7 Couverture réelle (2026-12-11, HEAD 5c1da0b)
+
+Comptage exact depuis le `.lexd` (20 043 lignes) :
+- **Surfaces distinctes : 14 566** — formes différentes reconnues par l'analyseur.
+- **Lemmes totaux : 141** — mots de dictionnaire.
+  - Verbes (`<vblex>`) : **4 lemmes** (`ili` 3 057 formes, `ini` 2 985, `bɣu` 2 319, `ni` 1 150) = 9 511 formes pour 4 mots.
+  - Noms (`<n>`) : **96 lemmes** (ex. `abrid` 81 formes, `akli` / `akud` / `asif` / `awal` / `ayyur` 54 formes chacun).
+  - Autres : **41 lemmes** (fonctionnels, ponctuation).
+- **Bidix `kab-eng.dix` : ~25 entrées `<e>`** — la traduction kab → eng ne couvre qu'une poignée de mots.
+
+Lecture : le dictionnaire est **profond mais étroit** — des milliers de formes fléchies pour une centaine de mots. Côté verbes du kabyle réel (`dev/verbs_clean.tsv` : 2 323 verbes), on couvre 4/2 323 = **0,17 %**. La couverture d'un texte réel n'a jamais été mesurée sur un corpus ; les 13 614 paires de tests ne sont pas un corpus. Prochain chantier de couverture : ajouter des lemmes (noms, puis verbes avec paradigmes sourcés), pas des formes pour les 4 verbes existants.
+
+
 **D-14 CLOS (2026-12-11) :** `dev/tags.tsv` publié (38 lignes, 1 par balise). Chaque ligne : balise, comptage réel dans le `.lexd`, catégorie, définition, correspondance UD (quand elle existe). Validation : 38 balises `.lexd` = 38 lignes, 0 manquante, 0 comptage divergent. Balises sans équivalent UD documentées : `impf`, `dir`, `dist`, `prox`, `px`, `prn`, `obj`, `iobj`, `ann`, `prt`. Commité : `5c1da0b554eeccaf28e5111381ca86c1a2ad8c32` — `Publish dev/tags.tsv (D-14)`, 1 fichier, 39 insertions. Push effectué : `c91b069..5c1da0b  master -> master`, statut propre.
 **D-10 CLOS (documenté, sans modification code) (2026-12-11) :** Paire : `modes.xml` utilise `apertium-tagger -g $2` avec `kab-eng.prob` — qui est une **copie** de `kab.prob` monolingue (`Makefile.am` : `cp $(AP_SRC1)/kab.prob`), donc le même modèle jouet 21 lignes (voir D-09). Le `.tsx` n'est référencé nulle part (ni `modes.xml`, ni `Makefile.am`) : dormant, mais cohérent — ses 20 noms (`axxam`, `argaz`, `tameṭṭut`, …) sont tous présents dans le bidix (20/20). Monolingue : `.udx` non référencé non plus, dormant ; couverture 25/38 balises `.lexd` ; les 13 absentes sont les traits propres au kabyle / clitiques / ponctuation fine (`ann`, `cnj`, `dir`, `dist`, `impf`, `iobj`, `obj`, `prox`, `prt`, `px`, `lquot`, `quot`, `rquot`) que l'UD ne mappe pas directement — limite documentée, pas défaut de couverture. Décision : ne pas brancher artificiellement ni `.tsx` ni `.udx` ; ils restent des registres documentés jusqu'à ce qu'un usage réel (tagger entraîné, conversion UD) le justifie.
 **D-09 CLOS (documenté, sans modification code) (2026-12-11) :** `modes.xml` = 5 modes, aucun ne consomme `kab.prob` — confirmé. Mais `kab.prob` (378 octets) est construit par `apertium-tagger -s 0 -u 2` depuis `corpus/kab.tagged` = **21 lignes, 502 octets, chaque ligne avec UNE SEULE analyse** (`^tafukt/tafukt<n><f><sg>$`). Un modèle entraîné sur 21 exemples non ambigus ne peut rien désambiguïser : ajouter un mode `kab-tagger-prob` serait du théâtre. Décision : ne pas ajouter de mode ; la désambiguïsation réelle reste la CG (`kab-tagger` / `kab-disam`). Réouverture conditionnelle : quand `corpus/kab.tagged` contiendra des formes ambiguës avec analyses concurrentes, alors un mode prob aura un sens. `apertium-tagger -g kab.prob` segfault en Colab sur entrée nue — non bloquant, usage incorrect (entrée non étiquetée), non investigué plus loin.
