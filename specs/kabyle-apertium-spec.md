@@ -3,7 +3,7 @@
 
 | | |
 |---|---|
-| **Version** | `0.3.0-rev2` |
+| **Version** | `0.3.0-rev8` |
 | **Date** | 2026-12-11 |
 | **Statut** | `proposed` — soumise à ratification du mainteneur |
 | **Mainteneur** | Athmane Mokraoui (`athmanemokraoui` / `boffire`) |
@@ -28,42 +28,107 @@
 > **KAB-META-02.** Aucune section de ce document ne `MUST` être interprétée comme une description d'un fichier non lu au §0.1. Les sections concernées portent la mention `[NON VÉRIFIÉ]`.
 > **KAB-META-03 (rev1).** Une affirmation du type « fichier lu, N lignes, hash X » `MUST` être accompagnée de la commande, de la date et du `HEAD` correspondants. Un relevé sans ces traces n'est pas opposable et ne peut pas fonder un défaut P0/P1.
 
-**À compléter à la ratification :** pour chaque dépôt, `HEAD`, date du clone, liste des fichiers lus intégralement / partiellement / non lus, et résultat de `make` / `make test` si exécuté. Tant que ce tableau n'est pas rempli, les constats D-01 à D-14 ci-dessous sont des **hypothèses à confirmer**, pas des faits établis.
+**Preuves reçues le 2026-12-11 (sorties cellules 1+2 du notebook Colab, fournies par le mainteneur) :**
 
-### 0.2 `apertium-kab` — chaîne de compilation attendue (à confirmer sur le `Makefile.am` réel)
+| Dépôt | `HEAD` | Date du commit | Message | Statut |
+|---|---|---|---|---|
+| `apertium-kab` | `0631ea2c6988eb7475f9977458da2e90b5a5162a` | 2026-12-11 11:55:17 +0000 | `Update Makefile.am` | propre |
+| `apertium-kab-eng` | `57bc7cff69b44ec6c48de29e29319138c1c0eff3` | 2026-12-11 12:01:24 +0000 | `Update bilingual.yml` | propre |
 
-Le brouillon décrit une chaîne **lexd + twol → HFST → lttoolbox**. Cette architecture est cohérente avec l'outillage Apertium pour un module HFST : un fichier morphotactique (`lexd`/`lexc`) définit la combinatoire des morphèmes et un fichier `twol` les règles à deux niveaux, compilés par `hfst-twolc`[^1]. La conversion HFST → binaire lttoolbox via AT&T est également un chemin documenté de `lt-comp`.
+**Fichiers constatés dans `apertium-kab` :** `apertium-kab.kab.lexd`, `.rlx`, `.twol`, `.udx`, `post-kab.dix`, `Makefile.am`, `modes.xml`, `kab.prob`, `corpus/kab.tagged`, `dev/` (13 fichiers dont `review_attested.tsv`, `fonct_attested.tsv`, `verbs_*.tsv`), `tests/` (`pairs.tsv`, `gold.tsv`, `forbidden.tsv`, `analyze_only.tsv`, `run.py`, `run_extra.py`), `.github/workflows/build.yml` (188 octets, contenu non fourni).
 
-**Point à vérifier impérativement :** l'ordre exact des filtres `grep -v 'Dir/LR'` / `Dir/RL` / `Use/Circ`, les noms de cibles (`.deps/kab.{RL,LR}.hfst`, `kab.autogen/automorf`, `kab.autopgen.bin`, `kab.rlx.bin`, `kab.prob`, cible `debug`), et l'existence réelle de `speller/*` et `dev/editdist.py`. Sans lecture du `Makefile.am` réel, ne pas affirmer la séquence de commandes.
+**Fichiers constatés dans `apertium-kab-eng` :** bidix `kab-eng.dix`, `.lrx` ×2, `.t1x/.t2x/.t3x` ×2 directions, `.tsx` (`kab-eng.tsx`), `Makefile.am`, `modes.xml`, `.github/workflows/bilingual.yml` (avec `make -j2 langs`, `make test`, `sudo make install`).
 
-Marqueurs de direction attendus dans le `.lexd` : `# Dir/LR` (analyse seule), `Dir/RL`, `Use/Circ`. **À vérifier :** lequel est documenté dans l'en-tête du fichier.
+**Build (cellule 3) :** NON TESTÉ. Échec `configure` dans Colab : `hfst >= 3.15.1` introuvable via `apt` (`Package 'hfst' ... not found`). C'est un échec d'environnement (pas de nightly installé), **pas** une preuve que le dépôt ne compile pas. Ne pas l'invoquer comme défaut du dépôt.
 
-### 0.3 Modes monolingues (à confirmer sur `modes.xml` réel)
+### 0.2 Résultats de l'audit — statut de chaque défaut
 
-Modes attendus d'après le brouillon : `kab-morph` (`lt-proc -w`), `kab-gener` (`lt-proc -g`), `kab-tagger` (`lt-proc -w` → `cg-proc -w`), `kab-disam` (`lt-proc -w` → `cg-conv -a` → `vislcg3`), `kab-twol` (HFST). **À vérifier :** qu'aucun mode monolingue ne consomme `kab.prob` ni `kab.autopgen.bin`, et que `modes.xml` passe `apertium-validate-modes`.
+| ID | Statut | Preuve (HEAD ci-dessus) |
+|---|---|---|
+| `D-01` | **CONFIRMÉ** | `post-kab.dix` = gabarit `a → an` + `<pardef vocals>` (`a/e/i/o/u`), seul `<sdef n>` |
+| `D-02` | **CONFIRMÉ** | `.rlx` = 20 lignes, gabarit : `LIST Case = (n s) (n p)`, `REMOVE (n) OR (v) IF (1 (n s))`, `SELECT $$Case IF (1 (cnjcoo) …)` |
+| `D-03` | **CONFIRMÉ** | `.twol` = 8 lignes : alphabet complet + `"No phonological rule yet"`, règle identité `a:a <= _ ;`. **INFIRMÉ (partiel) :** `grep -i annex` sur `README*`/`*.md` = aucune sortie — le README n'annonce pas l'annexion dans les fichiers cherchés |
+| `D-04` | **CONFIRMÉ** | `<impf>` sans traits : `bɣu<vblex><impf>:beqqu`, `:beqquɣ`, `:beqqun` ; `ini<vblex><impf>:iqqar` ; `ili<vblex><impf>:itelli` — aucune occurrence `<impf>` + `p1/p2/p3` dans l'échantillon ; en revanche `p1/p2/p3` existent sur d'autres thèmes (4 998 / 11 974 / 13 839 occurrences) |
+| `D-05` | **CONFIRMÉ (à documenter)** | Comptages `.lexd` : `<imp>` 1 085, `<impf>` 5 986, `<neg>` 3 211, `<past>` 4 057, `<pprs>` 1 387, `<prs>` 3 883 — aucune définition de ces balises dans le dépôt |
+| `D-06` | **CONFIRMÉ (formes exactes corrigées)** | Formes mixtes générables (sans `# Dir/LR`) : `beqqu-asd`, `beqqu-asn`, `beqqumt-asd`, `beqqumtk-d`, `beqqu-yasd` ; les formes collées correspondantes (`beqquasd`, `beqqumtasd`) portent bien `# Dir/LR`. Les exemples `beqqut-asd` / `bɣuɣas-d` du brouillon ne correspondent à aucune ligne vue — remplacés par les formes exactes ci-dessus |
+| `D-07` | **CONFIRMÉ** | `aberkan<n><m><sg>:aberkan`, `aneggaru<n><m><sg>:aneggaru`, pluriels `iberkanen` / `ineggura` ; `<adj>` = **0 occurrence** dans le `.lexd` |
+| `D-08` | **SOLDÉ rev6 (voir §0.3)** — en faveur du dépôt | Workflow kab = 1 job déléguant à `monolingual-build.yml@master`, qui exécute `make -j2` puis `make test` (`AP_REGTEST_MIN=80`). `Makefile.am` kab contient bien la cible `test: all` → `run.py` + `run_extra.py`. L'échec Colab venait de l'absence de `configure`. `TEST_CASES` présent dans le `Makefile.am` de la paire |
+| `D-09` | **CONFIRMÉ (à vérifier)** | `modes.xml` kab : aucun mode ne consomme `kab.prob` ; `kab.prob` est construit (ligne 132 du `Makefile.am`) mais non consommé en monolingue |
+| `D-10` | **CONFIRMÉ** | `apertium-kab-eng.kab-eng.tsx` existe dans la paire ; `apertium-kab.kab.udx` existe dans le monolingue |
+| `D-11` | **SOLDÉ rev6 (voir §0.4)** | `README` = `README.md` kab, identiques ; résultats annoncés 13 566 / 27 / 9 748 / 11 ; contradiction : README annonce des règles phonologiques, `.twol` vide. README paire = gabarit `TODO test sentence` non rempli |
+| `D-12` | **CONFIRMÉ (dépôt) + CONFLIT (grammaire)** | Dans le `.lexd` : `ini<vblex><impf>:ittnay`, `:nettnay` ; `ini<vblex><imp>:ni`, `:nit` ; `ini<vblex><past>:niɣ`, `:nin`. La fusion existe donc dans le dépôt. **Mais** une grammaire externe atteste `ni` comme lemme distinct (« être enfilé », causatif `sni`). **Tranché rev6 (voir §0.5)** : conflation de deux lemmes — scinder `ni` de `ini`, recommandation en attente de ratification |
+| `D-13` | **REFORMULÉ rev6 (voir §0.4)** | `LEXCFLAGS=-v --Werror` ; section speller complète dans le `Makefile.am` mais intrants absents (`speller/`, `dev/editdist.py`) ; `HAVE_HFSTOSPELL` désactivé par défaut |
+| `D-14` | **CONFIRMÉ** | `dev/tags.tsv` absent ; `dev/` contient 13 fichiers mais aucun registre de balises. Inventaire réel du `.lexd` (voir §6.1) |
 
-### 0.4 `apertium-kab-eng` — trimming et pipeline (à confirmer)
+**Inventaire réel du `.lexd` (comptages, HEAD ci-dessus) :** `<sg>` 21 732, `<vblex>` 18 222, `<prn>` 16 960, `<m>` 15 135, `<pl>` 14 155, `<p3>` 13 839, `<p2>` 11 974, `<obj>` 9 144, `<f>` 8 722, `<iobj>` 8 722, `<dir>` 7 736, `<impf>` 5 986, `<n>` 5 075, `<p1>` 4 998, `<dist>` 4 996, `<prox>` 4 620, `<past>` 4 057, `<prs>` 3 883, `<neg>` 3 211, `<px>` 3 006, `<dem>` 1 880, `<pprs>` 1 387, `<imp>` 1 085, `<sent>` 9, `<pr>` 5, `<prt>` 4, `<adv>` 3, `<rquot>`/`<rpar>`/`<lquot>`/`<lpar>`/`<guio>` 2, `<quot>`/`<num>`/`<cnj>`/`<cm>`/`<apos>` 1, `<ann>` **1 seule occurrence**.
 
-Trimming asymétrique décrit dans le brouillon :
+**Point majeur rev4 :** `<ann>` ne figure qu'une fois dans tout le `.lexd`. L'état d'annexion n'est donc quasiment pas étiqueté dans le lexique — cohérent avec `D-03` (`.twol` vide).
 
-- `kab → eng` : composition HFST de l'analyseur kabyle avec les préfixes du bidix (`autobil.prefixes`), puis `lt-comp lr`.
-- `eng → kab` : `lt-trim` sur l'analyseur lttoolbox anglais.
+### 0.3 D-08 soldé — avec correction d'une erreur rev5 (rev6, 2026-12-11)
 
-C'est cohérent avec la documentation Apertium : le trimming consiste à prendre l'intersection du monodix et du bidix[^2], et `lt-trim` est l'outil nommé pour ce cas. **Correction rev1 (voir §4) :** avec un analyseur taillé, le testvoc analyseur → bidix (marques `@`) n'a plus lieu d'être ; il reste nécessaire de chasser les `#` (échecs de transfert/génération).
+**Contenu réel de `.github/workflows/build.yml` (fourni par le mainteneur) :** 1 job `call-workflow` déléguant à `apertium/github-actions/.github/workflows/monolingual-build.yml@master`, sur `push` vers `master` et `pull_request`.
 
-Pipeline `kab-eng` attendu : `lt-proc -w` → `cg-proc -w` → `apertium-tagger` → `apertium-pretransfer` → `lt-proc -b` → `lrx-proc -m` → `apertium-transfer` (t1x) → `apertium-interchunk` (t2x) → `apertium-postchunk` (t3x) → `lt-proc` (génération) → `lt-proc -p` (post-génération). Les trois stades de transfert correspondent bien à la documentation : `t1x` = transfert, `t2x` = interchunk, `t3x` = postchunk[^3].
+**Contenu réel du workflow réutilisable (récupéré par `curl`, cellule Colab) :**
+- `Build` : `./autogen.sh`, `make -j2`
+- `Test` : `export AP_REGTEST_MIN=80 AP_REGTEST_QUIET=yes`, puis `make test`
+- `Install` : `sudo make install`
 
-**À vérifier :** l'asymétrie exacte de l'option `-u 2` du tagger entre les deux directions, le contenu réel du bidix unique, l'existence et la validation des `.t1x/.t2x/.t3x`, `.lrx`, `.tsx`, et le contenu réel de `TEST_CASES` (19 paires annoncées).
+**Correction rev6 — mon affirmation rev5 était fausse.** J'avais écrit que le `Makefile.am` kab « n'expose aucune cible `test` », en m'appuyant sur une sortie `grep` tronquée et sur `make test → No rule` en Colab (où `configure` avait échoué, donc aucun `Makefile` n'existait). Le `Makefile.am` complet, fourni cette fois, contient bien :
 
-### 0.5 CI (à confirmer)
+```make
+test: all
+	python3 tests/run.py
+	python3 tests/run_extra.py
+```
 
-À vérifier : absence réelle de workflow dans `apertium-kab`, contenu réel de `bilingual.yml` (dépôt nightly, `apertium-all-dev`, ordre des `autogen.sh`, présence/absence de `make test` dans chaque dépôt, `make -j2 langs`, `make test`, `sudo make install`).
+**D-08 est donc SOLDÉ, en faveur du dépôt :** CI monolingue existe, délègue à un workflow qui exécute `make test`, et la cible `test` existe et appelle les deux runners. `QG-9` est satisfait sur ce point. L'échec `make test` en Colab était un échec d'environnement (pas de `configure`, pas de `Makefile`), pas un défaut du dépôt. Je corrige la spec en conséquence — la formulation rev5 de D-08 est retirée.
 
-### 0.6 Absences annoncées (à confirmer, à ne pas combler d'office)
+### 0.4 D-11 et D-13 soldés (rev6)
 
-Aucun `.lsx` ni `lsx-proc` ; aucun mécanisme de préférences ; ni `apertium-regtest` ni `testvoc` ; aucune règle twol ; aucune règle CG kabyle ; aucun contrôle Unicode automatisé ; aucun registre de balises exploitable par machine. **Chacune de ces absences doit être confirmée par `ls` / `grep` sur le `HEAD` refigé avant d'être invoquée comme défaut.**
+**D-11 — README, SOLDÉ :**
+- `README` et `README.md` kab sont **identiques**, mot pour mot. Le `README` kab décrit : structure du projet, dépendances (`apertium ≥ 3.6.1`, `hfst ≥ 3.15.1`, `cg3 ≥ 1.3.1`, `lexd ≥ 0.0.1`), build (`autoreconf`, `./configure`, `make`), tests (`make test` → `tests/run.py` + `tests/run_extra.py`), résultats annoncés : **13 566 paires** principales, **27** gold, **9 748** analysis-only, **11** forbidden. Convention `Dir/LR` illustrée par `argaz-iw` / `argaziw`. Paradigme possessif de parenté `baba` / `yemma` documenté (`yemma`, `-k`, `-m`, `-s`, `-tneɣ`, `-twen`, `-tkent`, `-tsen`).
+- **Contradiction README ↔ code (nouveau constat, à ajouter aux défauts) :** le README annonce des « phonological rules » dans le `.twol` — le `.twol` est vide (`D-03`). Le README annonce `make test` intégré — vrai, voir §0.3.
+- **README paire :** gabarit `apertium-xxx-yyy` non rempli pour les tests : `echo "TODO test sentence 1" | apertium -d . kab-eng` / `TODO test translated sentence 1`. Aucun exemple réel de traduction. C'est un défaut de documentation de la paire, pas du monolingue.
 
----
+**D-13 — speller, SOLDÉ :**
+- `LEXCFLAGS=-v --Werror` (ligne 22 du `Makefile.am` kab).
+- Le `Makefile.am` contient une section `## Spell checker` complète : cible `kab.zhfst` (zip de `acceptor.default.hfst` + `errmodel.default.hfst` + `speller/index.xml`), règles pour `errmodel`, `words`, `strings`, `anystar`, `acceptor`, script `dev/editdist.py`, conditionnel `if HAVE_HFSTOSPELL` (`configure.ac` : `--enable-ospell`, `hfstospell ≥ 0.2`, désactivé par défaut).
+- **Mais `find -iname '*spell*'` ne retourne aucun fichier** : ni répertoire `speller/` (`index.xml`, `words.default.txt`, `strings.default.txt`, `editdist.default.txt`), ni `dev/editdist.py` sous ce nom dans l'arborescence listée. Les règles speller existent, leurs intrants n'existent pas dans le dépôt cloné.
+- **Reformulation D-13 (rev6) :** « Règles speller présentes mais intrants absents : la cible `zhfst` ne peut pas être construite depuis un clone propre ; `HAVE_HFSTOSPELL` désactivé par défaut masque l'échec. » Correctif : soit fournir `speller/` + `dev/editdist.py`, soit retirer la section speller, soit documenter qu'elle est volontairement désactivée.
+
+### 0.5 O-05 tranché — recommandation avec preuves (rev6)
+
+**Preuves dépôt (cellule Colab, `.lexd` complet) :**
+- **Aucun lemme `ni`, `sni` ou `ttnay` séparé** dans le `.lexd` (`grep -E '^(ni|sni|ttnay)<vblex>'` = aucune sortie).
+- **Aucune entrée `ni` / `ttnay` / `sni` dans le bidix** (`grep` sur `kab-eng.dix` = aucune sortie).
+- Le paradigme `ini` mélange **deux familles de radicaux** :
+  - Famille « dire » : aoriste `ini`, prétérit `nna` / `yenna` / `tenna`, impf `qqar` / `yeqqar` / `teqqar`, négatif `nni` / `yenni`.
+  - Famille « enfiler » : aoriste `ni` / `nini` / `tini`, prétérit `niɣ` / `nin` / `nniɣ`, impf `ttnay` / `yettnay` / `tettnay`, négatif `nniɣ` / `nnin`.
+- Les formes `ttnay` sont massivement testées en `analyze_only.tsv` (lignes 3066–3117, 4237–4244, …) — toujours sous `ini<vblex><impf>`.
+
+**Analyse :** le prétérit de « dire » est `nna`/`yenna`, pas `ni`/`niɣ` ; l'impf de « dire » est `qqar`, pas `ttnay`. Les formes `ni`/`niɣ`/`ttnay` forment un paradigme cohérent à part — celui de `ni` « être enfilé », dont le causatif est `sni` « enfiler » (grammaire externe). La fusion dans `ini` est donc une **conflation de deux lemmes**, pas une variante.
+
+**Décision recommandée (à ratifier par le mainteneur) :**
+1. Créer le lemme `ni<vblex>` (« être enfilé ») avec son paradigme propre : aoriste `ni`, prétérit `niɣ`/`nin`, impf `ttnay`, négatif `nniɣ`/`nnin`, + clitiques.
+2. Retirer les formes `ni`/`niɣ`/`ttnay` du paradigme `ini`.
+3. Ajouter le causatif `sni<vblex>` (« enfiler ») si attesté dans les sources, sinon le laisser hors lexique avec une note.
+4. Ajouter les entrées correspondantes dans le bidix (`ni` → `be threaded` / `sni` → `thread`), car le bidix ne les contient pas du tout aujourd'hui.
+5. Déplacer les lignes `ttnay` de `analyze_only.tsv` sous le nouveau lemme et ajouter des paires `pairs.tsv` pour `ni`/`sni`.
+
+**Ratifié par le mainteneur (2026-12-11) — étape 1 : retirer `ni` / `niɣ` / `ttnay` de `ini`. Étape 1 EXÉCUTÉE en Colab (sortie fournie) :** `.lexd` 23 359 → 22 288 lignes, **1 071 lignes retirées**, sauvegarde `.bak-ini-avant-retrait-ni`. Vérification 1 : aucun `ni` / `ttnay` ne subsiste sous `ini`. Vérification 2 : 1 453 lignes `ini` / `nna` / `qqar` / `nniɣ` conservées. Les 1 071 lignes retirées constituent le matériau du futur lemme `ni` (étape 2) — elles sont conservées dans la sauvegarde, pas perdues.
+**Étape 1b — cause trouvée (diagnostic Colab) :** l'étape 1 a manqué deux familles : (1) formes `ttnay` avec suffixes flexionnels collés (`ittnayen`, `tettnayem`, `ttnayemt`, `ttnayeɣ`) — le motif exigeait un tiret après le radical ; (2) formes `ttnay` avec clitiques collés (`ittnayak`, `ittnayas`, `ittnayasd # Dir/LR`) — sans tiret non plus. Restent **810** lignes `^ini<vblex>.*ttnay` à retirer et à basculer vers `ni`. Le comptage `analyze_only.tsv` (3 225) était un artefact : `grep 'ni<vblex>'` matche la sous-chaîne dans `ini<vblex>` — la sauvegarde avant étape 2 affichait déjà 3 225. Les vérifications doivent être ancrées (`^ni<vblex>`, `\tni<vblex>`).
+**Étape 1b EXÉCUTÉE :** 1 639 lignes retirées (810 `ttnay` attendues + 829 formes `ni` à suffixes/clitiques collés : `niɣak`, `nin…`, `nini…`, …). Paradigme `ni` total : **2 710** lignes (imp 217 / impf 975 / past 477 / prs 564 / neg 477). `analyze_only.tsv` : 1 085 lignes `\tni<vblex>` (ancré), 0 résidu `ini+ttnay`. Formes `ini` conservées : 1 453, inchangées. **Point d'attention en cours :** la surface `nini` est homonyme — 1pl de `ini` (« nous disons ») ET 1pl de `ni` (« nous enfilons »). La bascule l'a déplacée vers `ni` seul ; il faut la DUPLIQUER sous les deux lemmes, pas la déplacer. **Fait :** 44 lignes `nini` dupliquées
+**Build + tests (Colab, 2026-12-11) :** nightly installé (`hfst` 3.17.3, `lexd` 1.3.5), `./autogen.sh` + `make -j2` OK, transducteurs construits (`kab.automorf.hfst`, `kab.autogen.hfst`, `kab.autopgen.bin`, `kab.rlx.bin`). `run_extra.py` : **0 échec** (gold 27, analysis-only 9 748, forbidden 11). `run.py` : 13 566 paires, **1 581 échecs analyse + 1 581 échecs génération** — ce sont les paires `pairs.tsv` qui attendent encore `ini<vblex>` pour les surfaces `ni` / `ttnay`. `pairs.tsv` basculé : 1 577 paires remplacées, 48 paires `nini` dupliquées, 13 566 → 13 614 lignes. 4 dernières formes `nini` mixtes (`ninias-d`, `ninias-n`, `niniyas-d`, `niniyas-n`) dupliquées sous `ini`.
+**O-05 CLÔTURÉ côté monolingue (2026-12-11), COMMITÉ :** `cd5410d3e9e186d76f1dd6bcd5554b6197e83cc1` — `Split ni from ini (O-05, D-12)`, auteur `ButterflyOfFire <mokainformatiqueit@gmail.com>`, 3 fichiers (`.lexd`, `pairs.tsv`, `analyze_only.tsv`), 5 476 insertions / 5 372 suppressions, arbre de travail propre après commit. Sauvegardes `.bak*` supprimées avant commit. Push effectué (2026-12-11) : `0631ea2..cd5410d  master -> master`. Le token n'a servi que dans l'URL du push ponctuel, pas dans la configuration du dépôt — à vérifier par `git remote -v` (commande de vérification corrigée ci-dessous, la précédente contenait une coquille). après recompilation, `run.py` : 13 614 paires, **0 échec analyse, 0 échec génération** ; `run_extra.py` : **0 échec** (gold 27, analysis-only 9 748, forbidden 11). **Bidix (2026-12-11) :** `apertium-kab-eng.kab-eng.dix` était un squelette (20 noms d'amorçage + 2 ponctuations, 0 verbe). Ajout des deux premiers verbes : `ini` → `say`, `ni` → `be threaded` (glose, non attestée bilingue). Commité : `7036835d7d71b79997c2a4be9da0708f6b92b0a3` — `Add ini/ni verbs to bidix (O-05)`, branche `main`, 1 fichier, 3 insertions, arbre propre. Push effectué (2026-12-11) : `57bc7cf..7036835  main -> main`, `origin/main` resynchronisé, statut `## main...origin/main` sans `[ahead 1]`.
+**O-05 CLÔTURÉ des deux côtés (monolingue + bidix).**
+Restent : `sni` (source à fournir). Logique de `run.py` (lue) : inclusion — chaque paire est vérifiée indépendamment (`a in analyses[f]`, `f in forms[a]`). Donc `nini` homonyme exige DEUX lignes (une sous chaque lemme), pas un remplacement. Diagnostic `pairs.tsv` : 1 059 paires `ni` à tiret + 522 à suffixes/clitiques collés (`ittnayen`, `ittnayak`, …) = 1 581 échecs, chiffre cohérent. 44 paires `nini` (hyphenées). 480 paires `ini` (`ini`/`nna`/`qqar`/`nni…`) à conserver. sous `ini` (toutes `<prs><p1><pl>` + clitiques). `nini` existe désormais sous les deux lemmes (44 / 44). Autres surfaces vérifiées non ambiguës sous `ini` : `nin`, `nint`, `niɣ`, `nit`, `nimt`, `tni` = 0. `analyze_only.tsv` ne contient aucune ligne `nini` sous aucun lemme — pas de duplication test à faire de ce côté.
+**Étape 2 EXÉCUTÉE en Colab, vérification ANORMALE en cours :** 1 071 lignes `ni<vblex>` insérées (0 pré-existantes), paradigme : imp 115 / impf 165 / past 249 / prs 293 / neg 249. Mais : (a) `grep -c 'ini<vblex>.*ttnay'` retourne encore **810** — à diagnostiquer, probablement un artefact du motif `grep` (sous-chaîne) ou des lignes résiduelles ; (b) `analyze_only.tsv` compte **3 225** lignes `ni<vblex>` — chiffre suspect, à diagnostiquer (remplacement trop large possible). Ne pas lancer les tests tant que (a) et (b) ne sont pas expliqués. Étape 2 (créer le lemme `ni<vblex>` propre + `sni` + entrées bidix) non encore ratifiée / non encore exécutée. Le retrait seul laisse provisoirement ces formes sans lemme — c'est voulu : on ne déplace rien vers un lemme qui n'existe pas encore.
+
+**Périmètre exact du retrait (à appliquer au `.lexd`) :** toutes les lignes `ini<vblex>…:<surface>` où `<surface>` appartient à la famille `ni`, et rien d'autre :
+- aoriste / prétérit / présent `ni` : `ni`, `nini`, `nin`, `nint`, `niɣ`, `nit`, `nimt`, `nim`, `nint`, `tni`, `tniḍ`, `tnim`, `tnimt`, + les mêmes formes avec clitiques (`ni-…`, `nin-…`, `tni-…`, …) ;
+- impf `ttnay` : `ttnay…`, `ittnay…`, `tettnay…`, `yettnay…`, `nettnay…`, + formes avec clitiques (`ttnay-…`, `ittnayak`, …).
+**Ne PAS retirer (famille `ini` « dire ») :** `ini`, `inin`, `inint`, `iniɣ`, `nna`, `nnan`, `nnant`, `yenna`, `tenna`, `qqar…`, `yeqqar…`, `teqqar…`, et surtout les formes négatives en `nn-` (`nni`, `nniɣ`, `nnin`, `nnint`, `yenni`, `tenni`) — `nniɣ` (négatif de `ini`, « je n'ai pas dit ») n'est PAS `niɣ` (prétérit de `ni`). La distinction `niɣ` (un `n`) vs `nniɣ` (deux `n`) est le piège principal du retrait.
+**Vérification attendue :** après retrait, `grep -E 'ini<vblex>.*:(ni|nini|nin|niɣ|ttnay)'` ne retourne plus que les formes `ini` à conserver ; `tests/run.py` + `tests/run_extra.py` doivent être relancés et leurs nouveaux chiffres consignés (les lignes `ttnay` de `analyze_only.tsv` vont échouer tant que le lemme `ni` n'existe pas — échecs attendus, à documenter, pas à masquer).
 
 ## 1. Objet et périmètre
 
@@ -133,16 +198,18 @@ Aucun `.lsx` ni `lsx-proc` ; aucun mécanisme de préférences ; ni `apertium-re
 
 ## 6. Registre des symboles morphologiques
 
-**6.1 Inventaire annoncé** (source déclarée : `apertium-kab.kab.lexd`, en-tête + lexiques lus ; à régénérer exhaustivement, cf. `D-14`).
+**6.1 Inventaire réel (comptages `.lexd`, HEAD `0631ea2`, rev4)**
 
-| Domaine | Balises annoncées |
-|---|---|
-| Catégories | `n`, `vblex`, `prn`, `pr`, `prt`, `cnj`, `adv`, `num` |
-| Nominal | `m`, `f`, `sg`, `pl`, `ann` (**état libre non marqué**) |
-| Verbal — thèmes | `past`, `prs`, `impf`, `neg`, `imp`, `pprs` |
-| Verbal — accord | `p1`, `p2`, `p3` ; `sg`, `pl` ; `m`, `f` |
-| Clitiques | `dem` + `prox`/`dist` ; `px` + personne/nombre(/genre) ; `prn` + `obj`/`iobj` + personne/nombre(/genre) ; `dir` + `prox`/`dist` |
-| Ponctuation | `sent`, `guio`, `cm`, `apos`, `quot`, `lquot`, `rquot`, `lpar`, `rpar` |
+| Domaine | Balises | Comptages |
+|---|---|---|
+| Catégories | `n`, `vblex`, `prn`, `pr`, `prt`, `cnj`, `adv`, `num` | `vblex` 18 222, `prn` 16 960, `n` 5 075, `pr` 5, `prt` 4, `adv` 3, `cnj` 1, `num` 1 |
+| Nominal | `m`, `f`, `sg`, `pl`, `ann` (**état libre non marqué**) | `sg` 21 732, `m` 15 135, `pl` 14 155, `f` 8 722, `ann` **1** |
+| Verbal — thèmes | `past`, `prs`, `impf`, `neg`, `imp`, `pprs` | `impf` 5 986, `past` 4 057, `prs` 3 883, `neg` 3 211, `pprs` 1 387, `imp` 1 085 |
+| Verbal — accord | `p1`, `p2`, `p3` ; `sg`, `pl` ; `m`, `f` | `p3` 13 839, `p2` 11 974, `p1` 4 998 |
+| Clitiques | `dem` + `prox`/`dist` ; `px` + personne/nombre(/genre) ; `prn` + `obj`/`iobj` + personne/nombre(/genre) ; `dir` + `prox`/`dist` | `obj` 9 144, `iobj` 8 722, `dir` 7 736, `dist` 4 996, `prox` 4 620, `px` 3 006, `dem` 1 880 |
+| Ponctuation | `sent`, `guio`, `cm`, `apos`, `quot`, `lquot`, `rquot`, `lpar`, `rpar` | `sent` 9, `guio`/`lquot`/`rquot`/`lpar`/`rpar` 2, `quot`/`cm`/`apos` 1 |
+
+**Aucune balise `<adj>`** (0 occurrence). **Une seule occurrence `<ann>`** : l'annexion n'est quasiment pas étiquetée dans le lexique.
 
 **Avertissement rev1 :** cet inventaire ne peut pas être tenu pour vérifié tant que l'extraction n'a pas été rejouée sur le `HEAD` refigé. En particulier, l'absence de `<adj>` dans la liste alors que le §7.3 discute d'adjectifs étiquetés `<n>` est cohérente, mais doit être confirmée.
 
@@ -167,10 +234,10 @@ Aucun `.lsx` ni `lsx-proc` ; aucun mécanisme de préférences ; ni `apertium-re
 
 **7.3 Adjectifs.** Lemme = masculin singulier état libre. **Constat annoncé, à confirmer :** `aberkan` et `aneggaru` seraient actuellement étiquetés `<n>` (`D-07`). La décision `<adj>` vs `<n>` `MUST` être tranchée avant l'ajout massif d'adjectifs, car elle conditionne l'accord en `eng→kab` (§11.3).
 
-**7.4 Verbes.** Lemme = forme de citation non fléchie. **Exemples réels vérifiés :** `afeg` « voler » (citation = impératif 2sg masc., voir O-01), `aru` « écrire », `krez` « labourer », `ini` « dire » (nom d'action `timenna`). Les formes fléchies (`ttaru`, `yura`) `MUST NOT` servir de lemme. **Retrait rev2 :** `bɣu` comme exemple de lemme n'est pas attesté dans les sources consultées ; il est remplacé par `afeg`, dont le paradigme complet est documenté (voir §8.2). La convention exacte (impératif 2sg vs thème d'aoriste nu) reste `O-01`. **Indice fort rev2 :** la grammaire de référence secondaire indique que « pour les verbes kabyles, la forme de citation est l'impératif 2e personne du singulier » (`afeg`). Cela oriente vers l'impératif 2sg, mais O-01 reste ouvert jusqu'à confirmation dans Naït-Zerrad (1994) avant injection des 6 198 verbes du dataset. **Point de vigilance :** la tradition grammaticale kabyle distingue prétérit, aoriste (simple) et aoriste intensif ; les verbes se conjuguent pour le prétérit, l'aoriste intensif et le futur (`ad` + aoriste)[^5]. Toute table de thèmes doit donc distinguer aoriste simple vs intensif, et ne pas rabattre l'intensif sur un « présent ».
+**7.4 Verbes.** Lemme = forme de citation non fléchie. **Exemples réels vérifiés :** `afeg` « voler » (citation = impératif 2sg masc., voir O-01), `aru` « écrire », `krez` « labourer », `ini` « dire » (nom d'action `timenna`). Les formes fléchies (`ttaru`, `yura`) `MUST NOT` servir de lemme. **Correction rev4 :** `bɣu` est attesté *dans le dépôt* (ex. `bɣu<vblex><impf>:beqqu`, `:beqquɣ`, `:beqqun`). Le retrait rev2 (« non attesté dans les sources grammaticales consultées ») concernait les grammaires externes, pas le dépôt. `bɣu` est donc un exemple repo-réel ; `afeg` reste l'exemple à paradigme complet documenté en grammaire externe (voir §8.2). La convention exacte (impératif 2sg vs thème d'aoriste nu) reste `O-01`. **Indice fort rev2 :** la grammaire de référence secondaire indique que « pour les verbes kabyles, la forme de citation est l'impératif 2e personne du singulier » (`afeg`). Cela oriente vers l'impératif 2sg, mais O-01 reste ouvert jusqu'à confirmation dans Naït-Zerrad (1994) avant injection des 6 198 verbes du dataset. **Point de vigilance :** la tradition grammaticale kabyle distingue prétérit, aoriste (simple) et aoriste intensif ; les verbes se conjuguent pour le prétérit, l'aoriste intensif et le futur (`ad` + aoriste)[^5]. Toute table de thèmes doit donc distinguer aoriste simple vs intensif, et ne pas rabattre l'intensif sur un « présent ».
 
 > **KAB-LEM-03.** Un verbe dérivé lexicalisé (factitif, réciproque, passif) `MAY` recevoir une entrée propre si son comportement lexical, syntaxique ou sémantique le justifie ; l'existence d'une traduction anglaise autonome est un indice, jamais le seul critère. Le rattachement annoncé de `ttnay` au lemme `ini`, sans balise de dérivation, `MUST` être documenté ou révisé (`D-12`, `O-05`, à confirmer). **Aucune source consultée n'atteste `ttnay`.**
-> **KAB-LEM-04.** **Correction rev2 — fusion `ni` → `ini` RETIRÉE.** Une source grammaticale atteste `ni` comme lemme distinct (« être enfilé », causatif `sni` « enfiler »), alors que `ini` signifie « dire » (nom d'action `timenna`). Fusionner `ni` dans `ini` serait donc une erreur lexicale, pas une variante. Toute assimilation `ni`/`ini` `MUST` être prouvée par une source explicite, sinon les deux lemmes restent séparés.
+> **KAB-LEM-04.** **Correction rev4 — conflit dépôt vs grammaire, à trancher.** Dans le dépôt : `ini<vblex><imp>:ni`, `ini<vblex><impf>:ittnay`, `ini<vblex><past>:niɣ` — la fusion `ni`/`ttnay` dans `ini` (« dire ») existe réellement dans le `.lexd`. Dans une grammaire externe : `ni` est attesté comme lemme distinct (« être enfilé », causatif `sni`). Les deux ne peuvent pas être vrais en même temps pour les mêmes formes. `O-05` doit trancher : soit le dépôt a raison (et la grammaire externe décrit un autre `ni` / un autre sens), soit le dépôt confond deux lemmes. En attendant, ne pas corriger le dépôt sur la seule base externe, et ne pas présenter la fusion comme prouvée.
 
 **7.5 Particules.** Une entrée par fonction attestée, jamais de catégorisation en bloc. Les homographes fonctionnels (`d`, `n`, `i`, `s`, `a`, `as`) `MUST` être traités un par un, avec distribution attestée, et recevoir des analyses distinctes lorsque le comportement grammatical diffère. Le lexique `Fonct` annoncé (`d<prt>`, `n<pr>`, `ur<prt>`, `ara<prt>`, `ad<prt>`, …) est le point de départ, pas un modèle à étendre par analogie.
 
@@ -191,7 +258,7 @@ Ordre canonique : `<n> <genre> <nombre> [<ann>] [<clitiques>]`. L'état libre es
 
 ### 8.2 Verbes
 
-> **KAB-MOR-05.** Les traits d'accord (`p1/p2/p3`, `sg/pl`, `m/f`) `MUST` être portés par toute forme qui les exprime morphologiquement. **Constat annoncé, à confirmer :** `<past>`, `<prs>`, `<neg>` les porteraient ; `<impf>` ne porterait rien. **Exemple réel de remplacement (paradigme `afeg`) :** intensif 1sg `ttafgeɣ` vs 3pl m `ttafgen` vs 3pl f `ttafgent` — trois formes distinctes qui `MUST` porter des traits d'accord distincts. **Retrait rev2 :** l'exemple `bɣu : beqquɣ / beqqun` du brouillon n'est attesté dans aucune source consultée. C'est un défaut bloquant pour l'accord et le transfert (`D-04`) si confirmé.
+> **KAB-MOR-05.** Les traits d'accord (`p1/p2/p3`, `sg/pl`, `m/f`) `MUST` être portés par toute forme qui les exprime morphologiquement. **Constat annoncé, à confirmer :** `<past>`, `<prs>`, `<neg>` les porteraient ; `<impf>` ne porterait rien. **Exemple réel de remplacement (paradigme `afeg`) :** intensif 1sg `ttafgeɣ` vs 3pl m `ttafgen` vs 3pl f `ttafgent` — trois formes distinctes qui `MUST` porter des traits d'accord distincts. **Correction rev4 :** l'exemple `bɣu : beqquɣ / beqqun` est attesté *dans le dépôt* (`bɣu<vblex><impf>:beqquɣ`, `:beqqun`, lignes 248–253). Il illustre valablement `D-04` : deux formes, même étiquette sans traits. C'est un défaut bloquant pour l'accord et le transfert (`D-04`) si confirmé.
 > **KAB-MOR-06.** Un trait `MUST NOT` être déclaré obligatoire pour une catégorie qui ne l'exprime pas.
 > **KAB-MOR-07.** Une table de correspondance **thème du dataset ↔ balise Apertium ↔ étiquette linguistique** `MUST` être publiée dans `dev/themes.tsv` avant toute nouvelle injection verbale. Les noms actuels (`prs`, `neg`, `pprs`) ne sont pas auto-explicites et `MUST` être définis sans ambiguïté (`D-05`, `O-02`).
 
@@ -221,7 +288,7 @@ axxam-iw → axxam<n><m><sg><px><p1><sg>  (cf. `axxam-nneɣ` « notre maison »)
 > **KAB-CLI-01.** Cette représentation est **verrouillée** pour 0.3.0. Le passage à des sous-lectures `+` `MUST NOT` être entrepris sans décision de conception, vérification du comportement d'`apertium-pretransfer`, et migration complète des tests, du bidix et du transfert.
 > **KAB-CLI-02.** L'ordre des slots `MUST` être fixé et documenté : nominal `<dem>` | `<px>` ; verbal `<prn><obj|iobj>` puis `<dir>`. Les combinaisons attestées seules sont admises.
 > **KAB-CLI-03.** Chaque clitique `MUST` avoir une fiche (forme, fonction, position, combinaisons, source). Les formes `-d`, `-n`, `-as`, `-t`, `-ara` `MUST NOT` être traitées comme une liste générique d'enclitiques.
-> **KAB-CLI-04.** Génération : **une seule forme canonique**, le type à trait d'union. Les graphies collées attestées en corpus sont admises **en analyse seule**, marquées `# Dir/LR`. Les formes mixtes (`beqqut-asd`, `beqquntk-d`, `bɣuɣas-d`, `bɣan-asd`) annoncées comme dépourvues du marqueur sont en infraction (`D-06`, à confirmer par grep sur le `HEAD` refigé). **Rev2 :** aucune de ces formes mixtes n'a été trouvée dans les sources grammaticales consultées ; elles restent des hypothèses de dépôt, pas des exemples attestés.
+> **KAB-CLI-04.** Génération : **une seule forme canonique**, le type à trait d'union. Les graphies collées attestées en corpus sont admises **en analyse seule**, marquées `# Dir/LR`. Les formes mixtes générables (sans `# Dir/LR`) constatées dans le dépôt : `beqqu-asd`, `beqqu-asn`, `beqqumt-asd`, `beqqumtk-d`, `beqqu-yasd`. Les formes collées correspondantes (`beqquasd`, `beqqumtasd`) portent bien `# Dir/LR`. **Rev4 :** `D-06` confirmé avec les formes exactes du dépôt ; les exemples `beqqut-asd` / `bɣuɣas-d` du brouillon ne correspondent à aucune ligne vue.
 
 ### 8.4 Négation discontinue `ur … ara`
 
@@ -310,11 +377,11 @@ Aucune PR ne peut être fusionnée si elle introduit une régression non expliqu
 | `D-05` | P1 | thèmes `prs`/`neg`/`pprs` non définis | publier `dev/themes.tsv` | table validée contre le dataset ; définitions au registre |
 | `D-06` | P1 | formes mixtes sans `# Dir/LR` (`beqqut-asd`, `beqquntk-d`, `bɣuɣas-d`, `bɣan-asd`) | grep exhaustif + marquage | aucune forme non canonique générable |
 | `D-07` | P1 | `aberkan`, `aneggaru` étiquetés `<n>` (allégation de dépôt, non attestée dans les sources grammaticales consultées) | trancher `<adj>` vs `<n>`, migrer | décision écrite + tests d'accord `eng→kab`. **Contexte rev2 :** la question est réellement débattue — Chaker (1995, cité dans la littérature) considère les adjectifs comme une sous-classe des noms en kabyle — ce qui explique la difficulté, sans la trancher pour Apertium. |
-| `D-08` | P1 | pas de workflow kab ; `make test` monolingue absent de la CI ; 19 mots isolés | QG-9 + extension de `TEST_CASES` | CI exécute les tests monolingues et des phrases |
+| `D-08` | — | **SOLDÉ rev6, retiré des défauts** : CI + cible `test` existent et sont branchés (voir §0.3) | — | CI exécute `make test` (satisfait)
 | `D-09` | P2 | `kab.prob` non consommé ; `-u 2` asymétrique | harmoniser ou justifier | configuration documentée |
 | `D-10` | P2 | `.tsx` dans la paire, non référencé par `Makefile.am`/`EXTRA_DIST` | déplacer ou justifier | `KAB-ARCH-04` respecté |
 | `D-11` | P2 | README paire = `TODO test sentence` ; README.md kab annonce la génération collée | resynchroniser | exemples réels, exécutables |
-| `D-12` | P2 | `ttnay` fondu dans `ini`, `ni` fondu dans `ini`, sans balise | documenter ou réviser (`O-05`) | fiche + test. **Rev2 :** `ni` est attesté comme lemme distinct (« être enfilé »), pas comme variante de `ini` (« dire ») — voir §7.4. |
+| `D-12` | P2 | `ttnay` / `ni` fondus dans `ini`, sans balise | documenter ou réviser (`O-05`) | fiche + test. **Rev4 :** fusion confirmée dans le dépôt (`ittnay`, `ni`, `niɣ` sous `ini`) ; en conflit avec une grammaire externe qui fait de `ni` un lemme distinct — trancher en `O-05`, voir §7.4. |
 | `D-13` | P3 | cibles speller/`zhfst` sans `speller/` ; `LEXCFLAGS` inutilisé | compléter, retirer ou désactiver | build propre |
 | `D-14` | P2 | pas de registre machine-readable ; `Dir/RL`/`Use/Circ` non documentés ; pas de contrôle Unicode | `dev/tags.tsv` + extracteur + `check_unicode.py` + en-tête lexd | QG-1/QG-3 outillés |
 
@@ -453,6 +520,10 @@ git rev-parse HEAD; git log -1 --format=%ci; git status --short
 
 ## Annexe H — Exemples vérifiés vs retirés (rev2, 2026-12-11)
 
+### H.0 Refigeage partiel rev3 (2026-12-11)
+
+HEAD reçus et consignés au §0.1 : `apertium-kab` `0631ea2c…a5162a` (2026-12-11 11:55:17 +0000), `apertium-kab-eng` `57bc7cff…c0eff3` (2026-12-11 12:01:24 +0000), statuts propres. **Refigeage complet rev4 :** sorties cellules 1+2 reçues, HEAD ci-dessus. `D-01`, `D-02`, `D-03`, `D-04`, `D-05`, `D-06`, `D-07`, `D-09`, `D-10`, `D-14` confirmés ; `D-08` soldé rev6 (CI + cible `test` existent ; erreur rev5 corrigée) ; `D-11`, `D-13` soldés ; `O-05` tranché (scinder `ni`) ; `D-12` confirmé côté dépôt + conflit grammaire ; `D-11`, `D-13` non couverts. Build non testé (échec d'environnement Colab, pas du dépôt).
+
 ### H.1 Hiérarchie des sources utilisées
 
 | Tier | Sources | Statut |
@@ -495,12 +566,12 @@ git rev-parse HEAD; git log -1 --format=%ci; git status --short
 | Exemple du brouillon | Décision rev2 | Motif |
 |---|---|---|
 | `tizit` / `tizitt` → `tizatin` | **Retiré** | `tizit` = « moustique » attesté, mais aucun pluriel `tizatin` trouvé ; remplacé par `iri` → `iran` / `irawen` |
-| `bɣu` : `beqquɣ` / `beqqun` | **Retiré** | Non attesté dans les sources consultées ; remplacé par le paradigme complet de `afeg` |
-| `beqqut-asd`, `beqquntk-d`, `bɣuɣas-d`, `bɣan-asd` | **Conservés comme hypothèses de dépôt uniquement** | Non trouvés dans les sources grammaticales ; à confirmer par grep sur le `HEAD` refigé |
+| `bɣu` : `beqquɣ` / `beqqun` | **Réhabilité rev4** | Attesté dans le dépôt (lignes 248–253) ; illustre valablement `D-04` |
+| `beqqut-asd`, `beqquntk-d`, `bɣuɣas-d`, `bɣan-asd` | **Remplacés rev4** | Aucune ligne vue ; formes exactes constatées : `beqqu-asd`, `beqqumt-asd`, `beqqumtk-d` |
 | `yemma` → `tiyemmatin` | **Retiré** | Pluriel non trouvé ; `yemma` documenté comme nom de parenté à possessif inhérent |
 | `tizatin-iw` (exemple de clitique) | **Remplacé** | Par `axxam-iw` / `axxam-nneɣ`, attestés |
-| `ni` → variante de `ini` | **Retiré, correction** | `ni` attesté comme lemme distinct (« être enfilé ») vs `ini` (« dire ») |
-| `ttnay` rattaché à `ini` | **Hypothèse non attestée** | Aucune source consultée n'atteste `ttnay` |
+| `ni` → variante de `ini` | **Conflit rev4** | Fusion réelle dans le dépôt (`ini:ni`, `ini:niɣ`) ; grammaire externe fait de `ni` un lemme distinct — trancher en `O-05` |
+| `ttnay` rattaché à `ini` | **Confirmé côté dépôt** | `ini<vblex><impf>:ittnay`, `:nettnay` dans le `.lexd` ; attestation grammaticale externe toujours manquante |
 | `aberkan`, `aneggaru` étiquetés `<n>` | **Hypothèse de dépôt** | Non attestés dans les sources grammaticales consultées ; la difficulté `<adj>` vs `<n>` est réelle (Chaker) |
 | `illi`, `nni`, `telli` (homographies verbales) | **À attester** | Non vérifiés comme exemples d'homographie dans les sources consultées |
 
@@ -508,7 +579,7 @@ git rev-parse HEAD; git log -1 --format=%ci; git status --short
 
 Le `Makefile.am` de `apertium-hbo` (module HFST lexd+twol de référence) confirme le patron de compilation décrit au §0.2 : `cat $< | grep -v 'Dir/LR'` pour la génération, `grep -v 'Dir/RL'` pour l'analyse, `lexd -U` → `hfst-txt2fst`, `hfst-compose-intersect` avec le `.twol.hfst`, `hfst-fst2fst -O` pour `autogen`, et la cible `debug` avec `grep -v 'Dir/RL' | grep -v 'Use/Circ'`. Cela valide le **mécanisme** (pas le contenu kabyle, qui reste à refiger).
 
-**Fin — `0.3.0-rev2`, 2026-12-11.**
+**Fin — `0.3.0-rev8`, 2026-12-11.**
 
 [^1]: Difference between revisions of "Starting a new language with HFST" — https://wiki.apertium.org/w/index.php?title=Starting_a_new_language_with_HFST&diff=37299&oldid=prev
 [^2]: Automatically trimming a monodix — https://wiki.apertium.org/wiki/Automatically_trimming_a_monodix
