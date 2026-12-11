@@ -1,9 +1,9 @@
 {
   "specs": [
     {
-      "title": "Kabyle Apertium Implementation Specification (apertium-kab & apertium-kab-eng)",
+      "title": "Kabyle Apertium Implementation Specification",
       "path": "specs/kabyle-apertium-spec.md",
-      "summary": "Normative engineering and linguistic specification for contributing to apertium-kab (monolingual analyzer/generator) and apertium-kab-eng (Kabyle–English translation pair). Enforces strict separation between monolingual and bilingual layers, Apertium standards (post-generator for boundary assimilations, dialectal preferences via LR/preferences without dictionary duplication, '+' clitic subreadings, '.lsx' separable multiwords for ur … ara and phrasal verbs, 'lt-trim' monolingual trimming, CG-3 disambiguation, '.lrx' lexical selection, and T1X–T3X/RTX structural transfer), standardized <sdefs> with inline documentation, zero-tolerance UTF-8 NFC/orthography checks, NEEDS_NATIVE_REVIEW anti-hallucination gates, and CI quality gates (apertium-validate-*, apertium-regtest, bidirectional testvoc). Integrates kabyle-orthography-specs, kabyle-nominal-state-specs, kabyle-pronouns-clitics-specs, kabyle-negation-spec, kabyle-conjugations-specs, kabyle-lemmatization-spec, kabyle-color-specs, dallet_lexicon_canonical_spec, and kabyle-ud-specification.",
+      "summary": "Normative Apertium specification for apertium-kab and apertium-kab-eng: monolingual/bilingual separation, <sdefs> tagset, clitic '+' and .lsx rules, lt-trim, CG-3/LRX/transfer standards, anti-hallucination safeguards, and testvoc/regtest validation.",
       "status": "draft",
       "updated": "2026-12-11"
     },
