@@ -19,7 +19,7 @@
 > - **§0, §3.2** : Chaker (1995a, 1995b) et Mettouchi (2003a) lus en texte intégral. Les règles d'accent de mot isolé (nominal : pénultième ; verbal : dernière voyelle pleine) sont `[ATTESTÉ]` mais limitées à un locuteur de Grande Kabylie (mots isolés et énoncés courts élicités). En récit spontané, l'accent tombe sur la syllabe finale de l'unité intonative, avec des proéminences locales liées à la structure informationnelle (Mettouchi 2018, JoSS). Les deux régimes sont conservés (voir Q8). Ajout des patrons de Chaker : nom thématisé, énumération, coordination et subordination.
 > - **§3.2** : clivées : le relativisant est `i` (réalis) ou `ara` (irréel) dans la transcription de Mettouchi ; la clivée n'est pas limitée à `d X` ; le critère est un contraste relatif de F0, pas une hauteur absolue ; ajout du contre-cas (équative + relative, non clivée). La ligne « zone post-focale » est retirée (non décrite dans Mettouchi 2003a ni 2021 ; seule une chute marquée après le pic est attestée). Les valeurs 145/175/252/150 Hz de rc2 sont confirmées par le texte intégral de Mettouchi 2003a (fig. 1, *d aɣrum i nečča*, clivée contrastive élicitée) ; le tableau de valeurs est étendu aux autres figures de 2003a. Elles ne servent pas de seuil, la source 2021 insistant sur le contraste relatif.
 > - **§1, §3.3, §4** : les tons de frontière `L-L%`, `L-H%`, `H-H%` contenaient un accent de syntagme que le §1 déclarait non défini ; remplacés par `L%` / `H%`. Les Breaks 3 et 4 sont définis par la frontière non terminale (`/`) ou terminale (`//`) de CorpAfroAs, et non par une durée de pause. Ajout du marqueur d'unité tronquée (`#`) et d'un tier Pauses.
-> - **§2, §8** : exemple de négation corrigé : `Ur-ten-id-fkiɣ ara` (`ara` est un mot séparé).
+> - **§2, §8** : exemple de négation corrigé : `Ur-ten-id-fkiɣ ara` (`ara` est un mot séparé) ; seule la graphie à trait d'union est admise dans le Tier 1 (`abagus-a`, `beqqunt-k`) ; Break 0 à chaque trait d'union.
 > - **§4** : Break 2 mis en réserve (aucune source kabyle ne le définit). Règle d'annexion restreinte à `n` + complément ; attribution à Bader 1984 retirée (non vérifiée).
 > - **§6** : tous les multiplicateurs de durée sont `[PROPOSITION]` ; seule l'existence de l'allongement final est attestée.
 > - **§9, §10** : références corrigées ; références non retrouvées déplacées en liste « non vérifiées ».
@@ -70,6 +70,7 @@ Le Tier 1 applique strictement la spécification orthographique du dépôt (alph
 
 1. **Normalisation Unicode** : chaîne strictement normalisée en **NFC**, exempte de sosies typographiques (ex. interdiction des lettres grecques ε, γ).
 2. **Segmentation clitique** : les clitiques reliés par des traits d'union dans la norme orthographique constituent une unité graphique unique dans ce Tier. Exemple : `Ur-ten-id-fkiɣ ara` compte **deux** mots graphiques : `Ur-ten-id-fkiɣ` (négation + clitiques + verbe) et `ara` (marque postverbale de négation, mot séparé).
+   Seule la graphie à trait d'union est valide dans le Tier 1 : `abagus-a`, `beqqunt-k`, `beqqu-as-d`. Les formes collées (`abagusa`, `beqquntk`) ne sont pas des graphies : ce sont des entrées d'analyse du lexique (marquées `# Dir/LR` dans les annexes Apertium) et doivent être rejetées ou normalisées avant toute annotation.
 3. **Graphie et prosodie sont distinctes** : le Tier 1 suit l'orthographe ; la cohésion prosodique est portée par le Tier 3 (Break 0), y compris à travers un espace graphique si une source l'établit.
 
 ---
@@ -167,6 +168,8 @@ Répartition observée dans les monologues d'une locutrice (JoSS 2018), pour inf
 > - **Interdit** : `*axxam n | wergaz` (Break 3 entre `n` et le nom).
 > - **Correct** : `axxam | n wergaz` (Break 1 avant `n`) ; `n wergaz` : Break 0 entre `n` et le nom.
 > - **Limite de la règle** : elle ne vaut que pour une préposition et son complément. Un nom à l'état d'annexion peut suivre une frontière d'UI quand il reprend un référent lié à un pronom du verbe (réactivation de référent) ; ce cas n'est pas interdit.
+
+> **Règle de transcription des traits d'union** `[ADAPTÉ]` : poser un Break 0 à chaque trait d'union du Tier 1 (clitiques verbaux, directions, possessifs et déictiques nominaux : `Ur-ten-id-fkiɣ`, `beqqu-as-d`, `wergaz-nni`, `abagus-a`). Pour les possessifs et déictiques, Chaker (1995a) indique qu'ils forment une unité accentuelle avec le nom, mais précise que ce point reste à confirmer.
 
 ### 4.2 Tier 5 : Pauses (optionnel)
 
@@ -276,11 +279,12 @@ item []:
     item [3]:
         class = "TextTier"
         name = "Breaks"
-        points: size = 4
+        points: size = 5
             [1]: time = 0.45 mark = "1"      ; word boundary before the preposition n
             [2]: time = 0.60 mark = "0"      ; n + annexed-state noun: no break allowed
-            [3]: time = 1.30 mark = "1"      ; word boundary, same intonation unit
-            [4]: time = 1.95 mark = "4"      ; terminal intonation unit boundary (//)
+            [3]: time = 1.00 mark = "0"      ; hyphen: demonstrative -nni attached to the noun
+            [4]: time = 1.30 mark = "1"      ; word boundary, same intonation unit
+            [5]: time = 1.95 mark = "4"      ; terminal intonation unit boundary (//)
 ```
 
 ### Exemple 2 : Structure clivée / Focalisation (*d X ay...*)
