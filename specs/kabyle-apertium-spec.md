@@ -1,140 +1,104 @@
-# Spécification d'implémentation Apertium pour le kabyle
+# Spécification d'implémentation — Apertium Kabyle
 ## `apertium-kab` et `apertium-kab-eng`
 
 | | |
 |---|---|
-| **Version** | `0.3.0-rev10` (nettoyée, ratifiée) |
-| **Date** | 2026-12-11 |
-| **Statut** | `ratifiée` par le mainteneur — fait foi pour l'état actuel |
+| **Version** | `0.3.0-rev11` |
+| **Date** | 2026-12-13 |
+| **Statut** | `alignée sur 2dbef22` — à ratifier par le mainteneur |
 | **Mainteneur** | Athmane Mokraoui (`athmanemokraoui` / `boffire`) |
-| **Langue** | kabyle (`kab`, taqbaylit), écriture latine |
-| **Dépôts** | `github.com/athmanemokraoui/apertium-kab` · `github.com/athmanemokraoui/apertium-kab-eng` |
-| **Référence monolingue** | `5c1da0b554eeccaf28e5111381ca86c1a2ad8c32` — `Publish dev/tags.tsv (D-14)`, 2026-12-11, propre, sync `origin/master` |
-
-**Principe directeur.** Une règle grammaticale, une forme fléchie ou une variante ne doit jamais être inventée pour satisfaire une contrainte informatique. Lorsqu'un choix technique et un fait de langue entrent en conflit, le fait de langue gagne. Une affirmation sans preuve (sortie de cellule, hash de commit, comptage) n'est pas opposable.
-
-**Vocabulaire normatif.** `MUST` / `MUST NOT` = obligation / interdiction ; `SHOULD` / `SHOULD NOT` = recommandation forte / négative ; `MAY` = permission. Exigences identifiées par `KAB-<DOMAINE>-NN`.
-
-**Comment lire ce document.** Le corps (§0–§5) ne dit que ce qui est vrai aujourd'hui. Le journal des révisions (Annexe A) conserve l'historique : corrections d'erreurs, partiels devenus clos, faux positifs rencontrés. Ne pas lire l'annexe comme de l'état actuel.
+| **Langue** | Kabyle (`kab`, taqbaylit), écriture latine |
+| **Dépôts** | `github.com/athmanemokraoui/apertium-kab` · `github.com/athmanemokraoui/apertium-kab-eng` · `github.com/athmanemokraoui/apertium-kab-portal` |
+| **Référence monolingue** | `2dbef22` (`2dbef22511cf86368089409a78a768514b0a4b04`) |
 
 ---
 
-## 0. État actuel
+## Le principe d'or (zéro invention)
 
-### 0.1 Couverture réelle
+> **Une règle grammaticale, une forme fléchie ou une variante ne doit jamais être inventée pour satisfaire une contrainte informatique.**
+> Lorsqu'un choix technique et un fait de langue entrent en conflit, **le fait de langue gagne**. Toute affirmation doit s'appuyer sur une source linguistique ou une mesure vérifiée (comptage, test, commit).
 
-Comptage exact depuis le `.lexd` (HEAD ci-dessus) :
+---
 
-| Mesure | Chiffre |
+## 1. Où en est le projet aujourd'hui ?
+
+Le dictionnaire actuel est **profond mais étroit** : il gère finement la morphologie (plus de 10 000 formes fléchies), mais pour seulement **141 mots**.
+
+| Mesure (commit `2dbef22`) | État actuel |
 |---|---|
-| Lignes `.lexd` (paires analyse ↔ surface) | 20 043 |
-| Surfaces distinctes | 14 566 |
-| Lemmes totaux | 141 |
-| Verbes (`<vblex>`) | 4 lemmes : `ili` (3 057 formes), `ini` (2 985), `bɣu` (2 319), `ni` (1 150) |
-| Noms (`<n>`) | 96 lemmes (ex. `abrid` 81 formes ; `akli`, `akud`, `asif`, `awal`, `ayyur` 54 chacun) |
-| Autres (fonctionnels, ponctuation) | 41 lemmes |
-| Entrées bidix `kab-eng.dix` | ~25 `<e>` |
+| Entrées morphologiques (`.lexd`) | 10 266 lignes (7 601 formes de surface distinctes) |
+| Mots distincts (lemmes) | 141 au total |
+| — Verbes (`<vblex>`) | 4 (`ili`, `ini`, `bɣu`, `ni`) |
+| — Noms (`<n>`) | 97 (dont `taddart` ajouté via le portail) |
+| — Mots outils et ponctuation | 40 |
+| Dictionnaire bilingue (`kab-eng.dix`) | ~25 entrées (`23` lexicales + `2` ponctuations) |
+| Tests automatisés (`make test`) | **0 échec** (`10 242` paires, `27` cas *gold*, `13` formes interdites, `0` *analysis-only*) |
 
-Lecture : le dictionnaire est **profond mais étroit** — des milliers de formes fléchies pour 141 mots. Côté verbes du kabyle réel (`dev/verbs_clean.tsv` : 2 323 verbes), couverture 4/2 323 = **0,17 %**. La couverture d'un texte réel n'a jamais été mesurée sur un corpus ; les 13 614 paires de tests ne sont pas un corpus.
-
-### 0.2 Tests
-
-Stables à chaque commit de la session : `pairs` 13 614, 0 échec ; `gold` 27, 0 échec ; `analysis-only` 9 748, 0 échec ; `forbidden` 11.
-
-### 0.3 Registres publiés
-
-- `dev/themes.tsv` (23 lignes) : 1 ligne par (lemme, thème) — `prs` / `past` / `impf` / `neg` / `pprs` / `imp`. Table de formes par thème, pas de radicaux abstraits. Découpage des lemmes = celui du `.lexd` (`iqqar` → `ini`, pas `qqar`).
-- `dev/tags.tsv` (38 lignes) : 1 ligne par balise — comptage réel, catégorie, définition, correspondance UD quand elle existe. Balises sans équivalent UD documentées : `impf`, `dir`, `dist`, `prox`, `px`, `prn`, `obj`, `iobj`, `ann`, `prt`.
+**Ce qui fonctionne déjà :**
+- L'analyse et la génération morphologiques des mots présents dans `apertium-kab.kab.lexd` passent tous les tests (`make test`).
+- Le portail communautaire (`apertium-kab-portal`) permet à n'importe qui de proposer un mot avec sa traduction anglaise ; lorsqu'un mainteneur ajoute le label `approved`, une Pull Request est ouverte automatiquement sur `apertium-kab` et testée par la CI.
 
 ---
 
-## 1. Conventions confirmées
+## 2. Règles linguistiques et conventions actuelles
 
-- **Formes** : entièrement fusionnée = `# Dir/LR` (ex. `abagusa`) ; entièrement à tiret = sans marqueur (ex. `beqqu-as-d`). Les formes hybrides (une jonction collée + une à tiret, sans `# Dir/LR`) sont non canoniques et ont été retirées quand un pendant canonique avec même analyse existait (voir §2, D-06).
-- **Clitiques** : chaque `<prn>` correspond à un clitique présent en surface, à tiret ou fusionné (D-07 vérifié, 13 629 lignes, 0 anomalie).
-- **Thèmes verbaux** : les radicaux ne se déduisent pas entre thèmes (`ini` : `prs` `ini`, `impf` `iqqar` / `ittini`, `neg` `ini` / `inni`). Toute table de thèmes est lexicale, par lemme.
-- **Annexion** : quasi absente (`<ann>` : 1 occurrence). Les `u-` initiaux dans le lexique sont des lemmes, pas des formes annexées. Voir §3, D-03.
+Pour garder un lexique propre et cohérent, le projet applique ces conventions :
 
----
-
-## 2. Défauts clos
-
-| ID | État | Preuve / décision |
-|---|---|---|
-| D-01 | Clos | `post-kab.dix` vidé du gabarit anglais `a → an` + `vocals`. |
-| D-02 | Partiel | Gabarit `.rlx` retiré (règles inertes, balises inexistantes). Règles réelles : voir §3. |
-| D-03 | Partiel | Annexion documentée comme absente. Implémentation : voir §3. |
-| D-04 | Partiel | Accord sujet ajouté à 40 formes `<impf>` non ambiguës. Reste : 390 lignes (voir §3). |
-| D-05 | Clos | `dev/themes.tsv` publié, complet pour le lexique actuel. |
-| D-06 | Clos | 3 372 lignes mixtes retirées (classe A 1 688 + classe B 1 526 + variantes `yas` 158), chaque retrait vérifié par pendant canonique même analyse. Faux positifs exclus : formes 3 segments (`beqqunt-t-d`), accords confondus avec clitiques (`beqqun-ak`). |
-| D-07 | Clos (vérifié) | 13 629 lignes `<prn>`, 0 anomalie, 0 orphelin. |
-| D-08 | Clos | CI monolingue existe, délègue à un workflow qui exécute `make test`. |
-| D-09 | Clos (documenté) | Pas de mode prob : `kab.prob` (378 o) depuis `corpus/kab.tagged` (21 lignes, 0 forme ambiguë). La désambiguïsation réelle est la CG. Réouverture si le corpus gagne des formes ambiguës. |
-| D-10 | Clos (documenté) | `.tsx` dormant mais cohérent (20/20 noms dans le bidix) ; `.udx` dormant, 25/38 balises ; `.prob` paire = copie du `.prob` monolingue. Ne pas brancher artificiellement. |
-| D-11 | Clos | `README` / `README.md` identiques ; contradiction README ↔ `.twol` vide signalée (voir D-03). |
-| D-12 | Clos | Voir O-05. |
-| D-13 | Clos (reformulé) | Règles speller présentes, intrants absents (`speller/`, `dev/editdist.py`) ; `HAVE_HFSTOSPELL` désactivé par défaut. |
-| D-14 | Clos | `dev/tags.tsv` publié, 38 balises validées. |
-| O-05 | Clos (deux côtés) | `ni` séparé de `ini` : paradigme propre (`ni` « être enfilé »), bidix mis à jour, tests déplacés. `sni` (« enfiler », causatif) : hors lexique, faute de source avec paradigme. |
+1. **Écriture des clitiques avec tiret uniquement** : on écrit `beqqu-as-d`, jamais les formes collées sans tiret (comme `abagusa` ou `beqquasd`), qui ont toutes été retirées du lexique et des tests (**D-15**, **D-16**).
+2. **Thèmes verbaux explicites** : les radicaux verbaux ne sont pas devinés automatiquement entre les temps/aspects (par exemple `ini` donne `ini`, `iqqar` / `ittini`, `inni`). Chaque verbe dispose de sa table explicite dans `dev/themes.tsv`.
+3. **Traductions en anglais sur le portail** : l'interface du portail est disponible en taqbaylit, français et anglais, mais les traductions demandées pour les nouveaux mots sont en anglais afin de pouvoir alimenter directement la paire bilingue `apertium-kab-eng`.
+4. **État d'annexion absent pour l'instant** : la balise `<ann>` n'est pas encore implémentée (`0` occurrence ; les mots commençant par `u-` dans le lexique actuel sont des lemmes distincts, pas des formes annexées).
 
 ---
 
-## 3. Défauts ouverts — sources requises
+## 3. Comment améliorer Apertium Kabyle (par ordre de priorité)
 
-Ces trois chantiers ne se règlent pas par du nettoyage. Ne pas inventer de règles, de paradigmes ou de formes pour les fermer.
+Voici la feuille de route concrète vers une première version « suffisante » :
 
-### D-02 — Règles CG réelles
-**Besoin** : corpus de phrases kabyles attestées présentant des ambiguïtés réelles à lever, avec l'analyse attendue pour chacune.
-**Critère de clôture** : règles `REMOVE` / `SELECT` avec tests + / − par axe (`KAB-CG-03`), toutes adossées à des phrases du corpus.
-**Interdit** : règles inventées sans phrase attestée.
+| Priorité | Objectif | Aujourd'hui | Cible v1 |
+|---|---|---|---|
+| **1. Ajouter des noms** | Enrichir le vocabulaire (paradigmes réguliers : singulier, pluriel, genre) | 97 | 300 |
+| **2. Ajouter des verbes sourcés** | Intégrer les verbes un par un avec leur paradigme complet vérifié (thèmes, accords, clitiques) | 4 | 100 |
+| **3. Compléter les mots outils** | Conjonctions, prépositions, pronoms, adverbes | 40 | 100 |
+| **4. Enrichir le dictionnaire bilingue** | Relier chaque mot kabyle à son équivalent anglais dans `apertium-kab-eng` | ~25 | 500 |
+| **5. Constituer un vrai corpus de test** | Phrases kabyles réelles, attestées, analysées et traduites (au-delà des mots isolés) | 0 phrase | 100 phrases |
 
-### D-03 — Annexion
-**Besoin** : paradigme complet sourcé — masculin / féminin, singulier / pluriel, avec et sans clitiques — avec exemples attestés.
-**Critère de clôture** : implémentation (twol ou lexique) + tests, sans invention de règle phonologique.
-**État** : `<ann>` quasi absent ; `.twol` vide (« No phonological rule yet »).
-
-### D-04 — Accord sujet des 390 `<impf>` restants
-**Besoin** : table de paradigme sourcée pour les 4 lemmes verbaux.
-**Critère de clôture** : 390 lignes (334 ambiguës + 56 inconnues) traitées ou documentées une par une, avec source.
-**Interdit** : heuristique d'affixe pour deviner l'accord.
+### Comment contribuer selon votre profil ?
+- **Vous parlez kabyle (sans connaissances techniques)** : proposez des mots (en priorité des **noms** avec leur genre et leur pluriel, et leur traduction anglaise) via le portail communautaire `apertium-kab-portal`.
+- **Vous êtes linguiste ou connaissez bien la grammaire** : aidez à documenter les trois chantiers ouverts ci-dessous à partir de sources fiables et d'exemples attestés.
+- **Vous êtes développeur / mainteneur** : relisez les issues du portail, placez les entrées dans le bon `LEXICON` de `apertium-kab.kab.lexd`, ajoutez la correspondance dans `apertium-kab-eng` et vérifiez que `make test` reste à `0` échec.
 
 ---
 
-## 4. Cible
+## 4. Les 3 grands chantiers ouverts (sources requises)
 
-Un Apertium kabyle « suffisant » (première cible, révisable) :
+Ces trois points **ne peuvent pas être résolus uniquement par du code** : ils attendent des données linguistiques vérifiées.
 
-| Objectif | Cible | Aujourd'hui |
-|---|---|---|
-| Lemmes monolingues | 500 (300 noms, 100 verbes sourcés, 100 fonctionnels) | 141 |
-| Phrases de test réelles | 100 phrases kabyles attestées, analysées + traduites | 0 (tests = paires isolées) |
-| Entrées bidix kab → eng | 500 | ~25 |
-| Corpus étiqueté `kab.tagged` | Formes ambiguës présentes (pour un vrai `kab.prob`) | 21 lignes, 0 ambiguë |
-| CG (D-02) | Règles attestées + tests | Gabarit retiré |
-| Annexion (D-03) | Paradigme sourcé + implémentation | Absente |
-
-**Ordre recommandé** : (1) noms — le plus rentable, paradigmes réguliers ; (2) verbes — un par un, avec paradigme sourcé complet (thèmes + accord + clitiques) ; (3) phrases de test — dès que le lexique dépasse 300 lemmes ; (4) D-02 / D-03 / D-04 — quand les sources arrivent, pas avant.
+1. **Règles de désambiguïsation contextuelle — CG (`D-02`)**
+   - *Manque* : un corpus de phrases kabyles attestées contenant de vraies ambiguïtés grammaticales, avec l'analyse attendue pour chaque mot.
+   - *Règle* : aucune règle `.rlx` ne doit être écrite « à l'aveugle » sans phrase attestée pour la prouver.
+2. **État d'annexion (`D-03`)**
+   - *Manque* : un paradigme complet et sourcé (masculin/féminin, singulier/pluriel, avec et sans clitiques) accompagné d'exemples attestés.
+   - *État* : le fichier `.twol` est volontairement vide en attendant ces sources.
+3. **Accords sujet manquants à l'imperfectif (`D-04`)**
+   - *Manque* : une table de paradigme sourcée pour les 4 verbes actuels afin de traiter les `2 452` lignes `<impf>` qui n'ont pas encore de marque d'accord sujet avant `<prn>` (sans utiliser d'heuristique devinée).
 
 ---
 
-## 5. Règles de travail
+## 5. Règles de contribution technique (mainteneurs)
 
-1. Aucune forme, règle ou variante inventée. Preuve ou note d'absence.
-2. Chaque modification du `.lexd` : sauvegarde `.bak`, vérification du pendant / de l'orphelin, tests à 0 échec avant commit.
-3. Chaque commit : message avec l'ID du défaut, le comptage, le résultat des tests. Push + vérification `origin/master` sync.
-4. Token GitHub : jamais en clair, jamais dans une cellule — champ masqué, URL à usage unique, puis restauration de l'URL propre.
-5. TSV : chaque ligne doit correspondre à surface + analyse, jamais à l'analyse seule.
+1. **Aucune forme inventée** : en cas de doute sur une flexion, documenter l'absence plutôt que de deviner.
+2. **Vérification systématique** : toute modification de `apertium-kab.kab.lexd` doit être accompagnée d'une sauvegarde `.bak` locale, d'un passage à `0` échec de `make test` (`tests/run.py` et `tests/run_extra.py`), et de la mise à jour de `dev/tags.tsv` si nécessaire.
+3. **Sécurité GitHub** : ne jamais enregistrer un token GitHub en clair dans un fichier ou une URL persistante.
 
 ---
 
-## Annexe A — Journal des révisions
+## Annexe — Historique des assainissements déjà réalisés
 
-- **rev1–rev4** : brouillon refiguré sur preuves Colab ; D-01/D-02/D-03/D-04/D-06/D-07/D-09/D-10/D-14 confirmés ; D-08 partiellement corrigé.
-- **rev5** : D-08 corrigé après preuve `build.yml` (affirmation rev5 sur l'absence de cible `test` reconnue fausse).
-- **rev6** : D-08/D-11/D-13 soldés ; recommandation O-05.
-- **rev7** : O-05 exécuté (split `ni`/`ini`), duplication `nini`, tests 0 échec.
-- **rev8** : O-05 clos des deux côtés ; D-01 clos ; D-02/D-03/D-04 partiels ; D-05 clos.
-- **rev9** : D-05/D-06/D-07/D-09/D-10/D-14 clos ; §0.7 couverture (14 566 surfaces, 141 lemmes, bidix ~25).
-- **rev10** : version nettoyée et ratifiée. Corps réécrit à partir de l'état actuel uniquement ; historique ci-dessus conservé ; section Cible (§4) ajoutée ; erreurs antérieures (rev5 D-08, premiers greps D-06/D-07) mentionnées comme faux positifs résolus, sans reprendre leur contenu erroné dans le corps.
-
-*Fins de session : D-06 premier grep (7 184 faux positifs, `aberkan-a` etc.) → définition par segments ; D-07 premier comptage (6 798 faux positifs, formes fusionnées) → test avec direction retirée ; D-06 classe B premier test (accords confondus avec clitiques) → définition par clitique attendu + pendant même analyse.*
+Pour éviter de refaire des vérifications déjà menées, voici ce qui est clos dans le dépôt (`2dbef22`) :
+- **D-01** : nettoyage du gabarit anglais resté par erreur dans `post-kab.dix`.
+- **D-05 / D-14** : publication des registres `dev/themes.tsv` (23 lignes) et `dev/tags.tsv` (38 balises validées, comptages régénérés sur `2dbef22`).
+- **D-06 / D-15 / D-16** : suppression des formes mixtes ou fusionnées jugées fautives (`3 372` lignes mixtes + `5` formes D-15 + `9 743` formes fusionnées `# Dir/LR`), ainsi que des paires de test obsolètes correspondantes (`tests/pairs.tsv` ramené à `10 242` et `tests/analyze_only.tsv` à `0`).
+- **D-08** : CI monolingue active (`make test`).
+- **D-09 / D-10 / D-11 / D-13** : état du tagger probabiliste (`kab.prob`, `corpus/kab.tagged`), des fichiers dormants (`.tsx`, `.udx`) et du speller documenté sans branchement artificiel.
+- **O-05** : séparation propre des verbes `ni` (« être enfilé ») et `ini` (« dire ») des deux côtés (monolingue et bilingue).
