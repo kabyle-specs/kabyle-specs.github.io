@@ -1,6 +1,13 @@
 {
   "specs": [
     {
+      "title": "Amazigh Family Apertium Tagset Standard (v1)",
+      "path": "specs/amazigh-tagset-v1.md",
+      "summary": "Shared Apertium tagset standard for Amazigh languages (one ISO 639-3 repository per language: kab, zgh, shi, shy, rif, tzm; @variant reserved for intra-language variation). Defines canonical POS and morphological tag ordering (<pers><nb><genre> aligned with apertium-kab@cee2dba, <el>/<ann> for nouns, <pret>/<pret_neg>/<aor>/<impf>/<pp>, sequenced <neg> migration), ISO 15924 default scripts (kab_Latn, zgh_Tfng), the biscriptal Latn ↔ Tfng transducer contract (lossless except case), and an open-corpus readiness summary.",
+      "status": "draft",
+      "updated": "2026-12-17"
+    },
+    {
       "title": "Kabyle Apertium Implementation Specification",
       "path": "specs/kabyle-apertium-spec.md",
       "summary": "Normative Apertium specification for apertium-kab and apertium-kab-eng: monolingual/bilingual separation, <sdefs> tagset, clitic '+' and .lsx rules, lt-trim, CG-3/LRX/transfer standards, anti-hallucination safeguards, and testvoc/regtest validation.",
