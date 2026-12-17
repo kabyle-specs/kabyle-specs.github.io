@@ -376,13 +376,13 @@ Toute nouvelle règle ajoutée dans `.t1x`, `.rlx`, `.lsx` ou `.twol` doit être
 
    * Étanchéité stricte : split d'évaluation (`5 000` paires hors `train[:25000]`, `SEED=42`) dédié à la mesure, jamais utilisé pour l'extraction lexicale. *(Le fichier `tests/frozen_test.tsv` n'est pas encore commité dans le dépôt — `[PRÉVU]`.)*
 
-   * **Couverture morphologique (`kab.automorf.bin` non élagué, `cee2dba`)** : **`79,17 %`** (`20 587 / 26 003`, inconnus = `5 416` — `random.Random(42).sample` de 5 000 paires sur `train[25000:]` de `taqbaylit/tatoeba-en-kab`).
+   * **Couverture morphologique (`kab.automorf.bin` non élagué, après `feat/kab-proclitics-lr` `# Dir/LR`)** : **`85,90 %`** (`29 187 / 33 978`, inconnus = `4 791` ; précédemment sur `cee2dba` : `79,17 %`, `20 587 / 26 003`, inconnus = `5 416` — `random.Random(42).sample` de 5 000 paires sur `train[25000:]` de `taqbaylit/tatoeba-en-kab`).
 
    * **Métriques bilingues mesurées (`apertium-kab@cee2dba` + `apertium-kab-eng@feat/det-pos-nom`, 5 000 paires)** :
 
-     * `kab-eng` : **`* = 7 836 | @ = 0 | # = 11 {'#Kabyle': 11}`** — **TER = 91,91 % | chrF++ = 17,93 | BLEU = 1,68**.
+     * `kab-eng` (après merges `fix/kab-eng-prodrop-state-neg`, `fix/kab-eng-lrx-zer-elem`, `feat/kab-eng-bidix-batch`, `feat/kab-eng-nom-px-dem`, `feat/kab-eng-verb-clitics` et `feat/kab-eng-proclitics` : proclitiques `ur`/`ad`, clitiques verbaux, possessifs/démonstratifs nominaux, bidix `623` entrées, nettoyage `wi`/`ttxil`/`wiyaḍ`, doublons `126 → 0`, `'did not'` vs réf `do/does not` `25 → 8`) : **`* = 6 449 | @ = 0 | # = 12 {'#Kabyle': 10, '#Kabyle-*nni': 1, '#french': 1}`** — **TER = 90,92 % | chrF++ = 21,44 | BLEU = 2,99** (précédemment : `* = 7 836 | TER = 91,91 % | chrF++ = 17,93 | BLEU = 1,68`).
 
-     * `eng-kab` *(après merge `feat/det-pos-nom`, `fix/eng-kab-gen-errors` & `fix/eng-kab-eg-do-support`)* : **`* = 8 158 | @ = 3 | # = 305 {'#bɣu': 29, '#awessar': 26, '#aqcic': 22, '#laq': 13, '#bɛed': 13, '#amezwaru': 13, '#seqdec': 11, '#tudert': 8, '#ili': 8, '#asemmaḍ': 8}`** — **TER = 109,26 % | chrF++ = 16,57 | BLEU = 0,56** *(soit **−487 `#`, −61,5 %**, depuis `792`)*.
+     * `eng-kab` *(après merges `feat/det-pos-nom`, `fix/eng-kab-gen-errors`, `fix/eng-kab-eg-do-support` & `feat/kab-eng-bidix-batch`)* : **`* = 7 974 | @ = 3 | # = 339 {'#bɣu': 29, '#awessar': 25, '#aqcic': 22, '#laq': 13, '#bɛed': 13, '#amezwaru': 13, '#seqdec': 11, '#tudert': 8, '#ili': 8, '#asemmaḍ': 8}`** — **TER = 109,08 % | chrF++ = 16,71 | BLEU = 0,57** *(soit **−453 `#`** depuis `792`, `* −184`)*.
 
    * **Note technique sur les marqueurs `*` vs `@` (analyseur élagué)** : la paire `apertium-kab-eng` élague `automorf.bin` sur `kab-eng.dix`. Par conséquent, un mot connu d'`apertium-kab` mais absent de `kab-eng.dix` sort en **`*`** (et **non** en **`@`**). Un score `@ = 0` est donc normal, et les `*` bilingues mélangent les inconnus monolingues et bilingues.
 
