@@ -376,9 +376,13 @@ Toute nouvelle règle ajoutée dans `.t1x`, `.rlx`, `.lsx` ou `.twol` doit être
 
    * Étanchéité stricte : split d'évaluation (`5 000` paires hors `train[:25000]`, `SEED=42`) dédié à la mesure, jamais utilisé pour l'extraction lexicale. *(Le fichier `tests/frozen_test.tsv` n'est pas encore commité dans le dépôt — `[PRÉVU]`.)*
 
-   * **Couverture morphologique (`kab.automorf.bin` non élagué)** : **à remesurer** sur `cee2dba` (l'ancienne mesure `76,37 %` / `21 385 / 28 001` incluait un import de 4 913 verbes écarté de `master`).
+   * **Couverture morphologique (`kab.automorf.bin` non élagué, `cee2dba`)** : **`79,17 %`** (`20 587 / 26 003`, inconnus = `5 416` — `random.Random(42).sample` de 5 000 paires sur `train[25000:]` de `taqbaylit/tatoeba-en-kab`).
 
-   * **Métriques bilingues (`kab-eng` & `eng-kab`)** : **à remesurer** sur `c5d994f` (`TER`, `chrF++`, `BLEU`, `*`, `#`).
+   * **Métriques bilingues mesurées (`apertium-kab@cee2dba` + `apertium-kab-eng@feat/det-pos-nom`, 5 000 paires)** :
+
+     * `kab-eng` : **`* = 7 836 | @ = 0 | # = 11 {'#Kabyle': 11}`** — **TER = 91,91 % | chrF++ = 17,93 | BLEU = 1,68**.
+
+     * `eng-kab` *(avec `REGLA: DET.pos NOM` + entrées `r="RL"`)* : **`* = 8 158 | @ = 3 | # = 792 {'#eg': 155, '#ili': 125, '#yiwen': 79, '#Eg': 79, '#sɛu': 45}`** — **TER = 110,88 % | chrF++ = 16,31 | BLEU = 0,57**.
 
    * **Note technique sur les marqueurs `*` vs `@` (analyseur élagué)** : la paire `apertium-kab-eng` élague `automorf.bin` sur `kab-eng.dix`. Par conséquent, un mot connu d'`apertium-kab` mais absent de `kab-eng.dix` sort en **`*`** (et **non** en **`@`**). Un score `@ = 0` est donc normal, et les `*` bilingues mélangent les inconnus monolingues et bilingues.
 
