@@ -382,7 +382,7 @@ Toute nouvelle règle ajoutée dans `.t1x`, `.rlx`, `.lsx` ou `.twol` doit être
 
      * `kab-eng` : **`* = 7 836 | @ = 0 | # = 11 {'#Kabyle': 11}`** — **TER = 91,91 % | chrF++ = 17,93 | BLEU = 1,68**.
 
-     * `eng-kab` *(avec `REGLA: DET.pos NOM` + entrées `r="RL"`)* : **`* = 8 158 | @ = 3 | # = 792 {'#eg': 155, '#ili': 125, '#yiwen': 79, '#Eg': 79, '#sɛu': 45}`** — **TER = 110,88 % | chrF++ = 16,31 | BLEU = 0,57**.
+     * `eng-kab` *(après merge `feat/det-pos-nom`, `fix/eng-kab-gen-errors` & `fix/eng-kab-eg-do-support`)* : **`* = 8 158 | @ = 3 | # = 305 {'#bɣu': 29, '#awessar': 26, '#aqcic': 22, '#laq': 13, '#bɛed': 13, '#amezwaru': 13, '#seqdec': 11, '#tudert': 8, '#ili': 8, '#asemmaḍ': 8}`** — **TER = 109,26 % | chrF++ = 16,57 | BLEU = 0,56** *(soit **−487 `#`, −61,5 %**, depuis `792`)*.
 
    * **Note technique sur les marqueurs `*` vs `@` (analyseur élagué)** : la paire `apertium-kab-eng` élague `automorf.bin` sur `kab-eng.dix`. Par conséquent, un mot connu d'`apertium-kab` mais absent de `kab-eng.dix` sort en **`*`** (et **non** en **`@`**). Un score `@ = 0` est donc normal, et les `*` bilingues mélangent les inconnus monolingues et bilingues.
 
