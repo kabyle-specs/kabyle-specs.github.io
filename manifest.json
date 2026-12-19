@@ -12,7 +12,7 @@
       "path": "specs/kabyle-apertium-spec.md",
       "summary": "Normative Apertium specification for apertium-kab and apertium-kab-eng: monolingual/bilingual separation, <sdefs> tagset, clitic '+' and .lsx rules, lt-trim, CG-3/LRX/transfer standards, anti-hallucination safeguards, and testvoc/regtest validation.",
       "status": "draft",
-      "updated": "2026-12-17"
+      "updated": "2026-12-19"
     },
     {
   "title": "Kabyle Collation Specification",
