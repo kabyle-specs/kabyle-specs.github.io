@@ -1,8 +1,8 @@
 # Spécification d'implémentation — Apertium Kabyle (`apertium-kab` & `apertium-kab-eng`)
 
-* **Version** : `0.5.4` (alignement vérifié sur les dépôts publics `apertium-kab@cee2dba` & `apertium-kab-eng@c5d994f`, statuts `[EN PLACE]`/`[PRÉVU]` séparés, audit C++ `apertium-separable`/`apertium-anaphora`)
+* **Version** : `0.5.4` (alignement vérifié sur `apertium-kab@55c6c3a` [+ pile poussée `feat/kab-pprs-top-verbs`: `b67190e` → `3cee12a` → `7dd0e84` → `4dd959f`] & `apertium-kab-eng@d0ebfed` [+ pile poussée `feat/eng-kab-into-and-must`: `579ce60` → `430c16e` → `78c732f` → `bff067d`], statuts `[EN PLACE]`/`[PRÉVU]` séparés, audit C++ `apertium-separable`/`apertium-anaphora`)
 
-* **Date** : 2026-12-17
+* **Date** : 2026-12-19
 
 * **Auteur** : Athmane Mokraoui
 
@@ -54,14 +54,16 @@
 | `apertium-kab.kab.lsx` | Segmentation / recollage des sous-tokens clitiques (`+`) | `[PRÉVU]` (absent des dépôts publics) | 
 | `kab.preferences.xml` / `*.genprefs.rlx` | Préférences de génération (norme par défaut vs variantes) | `[PRÉVU]` (modèle `apertium-oci`, absent des dépôts) | 
 | `dev/tags.tsv` | Registre des balises `<sdefs>` | `[EN PLACE]` (jeu figé pour `v0.5.x`, migration en `v0.6`) | 
-| `dev/themes.tsv` | Table des thèmes verbaux explicites | `[EN PLACE — PARTIEL]` (4 lemmes sur `cee2dba` ; généralisation prévue) | 
+| `dev/themes.tsv` | Table des thèmes verbaux explicites | `[EN PLACE]` (`6 064` lignes / `1 155` lemmes ; `51` sans `<impf>`, `372` avec `<pprs>`) | 
 | `kab-eng.dix` | Dictionnaire bilingue `apertium-kab-eng` (MWE prioritaires) | `[EN PLACE]` (enrichi depuis Tatoeba + TM/Weblate) | 
 | `apertium-kab-eng.kab-eng.lsx` / `.eng-kab.lsx` | Séquences discontinues (`ur … ara`, *phrasal verbs*) | `[EN PLACE]` (`apertium-separable` / `lsx-proc`) | 
 | `apertium-kab-eng.kab-eng.lrx` / `.eng-kab.v.lrx` | Sélection lexicale contextuelle + préférences (`-m`) | `.lrx` `[EN PLACE]` ; `.v.lrx` `[PRÉVU]` (absent) | 
-| `apertium-kab-eng.kab-eng.t1x` / `.eng-kab.t1x` | Règles de transfert structurel + négation + génitif + `ADJ`/`NUM`/`vbmod` | `[EN PLACE]` | 
+| `apertium-kab-eng.kab-eng.t1x` / `.eng-kab.t1x` | Règles de transfert structurel + négation + génitif + `ADJ`/`NUM`/`vbmod` | `[EN PLACE]` |
+| `apertium-kab-eng.eng-kab.t3x` | Postchunk (`macci_d` → `mačči d`, gestion des espaces de chunks) | `[EN PLACE]` | 
+| `apertium-kab-eng.eng-kab.pregen.rlx` | Pré-génération CG-3 (`<ann>` après `ANN_PREPS`, garde-fou `N_INV`, `*word` préservé via `sed -u -E` + `cg-proc -n`) | `[EN PLACE]` (poussé sur `feat/eng-kab-pregen-annex` @ `579ce60`, `18/18`) | 
 | `*.biprefs.rlx` | Préférences lexicales bilingues (variantes régionales) | `[PRÉVU]` (modèle `apertium-oci`, absent) | 
 | `modes.xml` | Définition des modes (`kab-eng`, `eng-kab`, `kab-norm`, variantes) | `[EN PLACE]` (`kab-eng`, `eng-kab`, élagage HFST) ; `kab-norm` / variantes `[PRÉVU]` | 
-| `tests/` | `pairs.tsv`, `run.py`, `run_tests.py` | `[EN PLACE]` (`frozen_test.tsv`, `apertium-regtest`, `testvoc` `[PRÉVU]`) | 
+| `tests/` | `pairs.tsv` (`10 716`), `analyze_only.tsv` (`33`), `gold.tsv` (`29`), `forbidden.tsv` (`13`), `run.py`, `run_extra.py`, `eng-kab-morphosyntax.tsv` (`34/34`), `eng-kab-pregen.tsv` (`18/18`) | `[EN PLACE]` (`frozen_test.tsv`, `apertium-regtest`, `testvoc` `[PRÉVU]`) | 
 | **Intégration externe : `pology/lang/kab/rules/`** | Règles KDE/Lokalize dérivées (`annex-state.rules` 408 règles, `orthography.rules`, `typography.rules`, `terminology.rules`) | Validé par `posieve` | 
 
 ## 3. Jeu de balises (`<sdefs>`) — Stratégie `v0.5.x` vs `v0.6`
@@ -370,13 +372,13 @@ Pipeline dédié (isolé du mode normatif principal dans `modes.xml`) : `texte b
 
 Toute nouvelle règle ajoutée dans `.t1x`, `.rlx`, `.lsx` ou `.twol` doit être accompagnée dans `tests/` d'au moins **2 phrases positives** et **1 contre-exemple négatif** (cas où la règle ne doit pas s'appliquer).
 
-## 11. Critères de réussite `v0.5.x` et état vérifié au 2026-12-17
+## 11. Critères de réussite `v0.5.x` et état vérifié au 2026-12-19
 
-1. **Évaluation sur dépôts publics (`apertium-kab@cee2dba` & `apertium-kab-eng@c5d994f`)** :
+1. **Évaluation sur dépôts publics (`apertium-kab@55c6c3a` + `feat/kab-pprs-top-verbs` @ `4dd959f` & `apertium-kab-eng@d0ebfed` + `feat/eng-kab-into-and-must` @ `bff067d`)** :
 
    * Étanchéité stricte : split d'évaluation (`5 000` paires hors `train[:25000]`, `SEED=42`) dédié à la mesure, jamais utilisé pour l'extraction lexicale. *(Le fichier `tests/frozen_test.tsv` n'est pas encore commité dans le dépôt — `[PRÉVU]`.)*
 
-   * **Couverture morphologique (`kab.automorf.bin` non élagué, après `feat/kab-proclitics-lr` `# Dir/LR`)** : **`85,90 %`** (`29 187 / 33 978`, inconnus = `4 791` ; précédemment sur `cee2dba` : `79,17 %`, `20 587 / 26 003`, inconnus = `5 416` — `random.Random(42).sample` de 5 000 paires sur `train[25000:]` de `taqbaylit/tatoeba-en-kab`).
+   * **Couverture morphologique (`kab.automorf.bin` non élagué, après `feat/kab-pprs-top-verbs` @ `4dd959f`)** : **`86,28 %`** (`29 316 / 33 978`, inconnus = `4 662`, soit `−129` inconnus sur la session ; précédemment `85,90 %` après `feat/kab-proclitics-lr` et `79,17 %` sur `cee2dba` — `random.Random(42).sample` de 5 000 paires sur `train[25000:]` de `taqbaylit/tatoeba-en-kab`).
 
    * **Métriques bilingues mesurées (`apertium-kab@cee2dba` + `apertium-kab-eng@feat/det-pos-nom`, 5 000 paires)** :
 
@@ -386,6 +388,15 @@ Toute nouvelle règle ajoutée dans `.t1x`, `.rlx`, `.lsx` ou `.twol` doit être
      * `eng-kab` *(après merges `feat/det-pos-nom`, `fix/eng-kab-gen-errors`, `fix/eng-kab-eg-do-support` & `feat/kab-eng-bidix-batch`)* : **`* = 7 974 | @ = 3 | # = 339 {'#bɣu': 29, '#awessar': 25, '#aqcic': 22, '#laq': 13, '#bɛed': 13, '#amezwaru': 13, '#seqdec': 11, '#tudert': 8, '#ili': 8, '#asemmaḍ': 8}`** — **TER = 109,08 % | chrF++ = 16,71 | BLEU = 0,57** *(soit **−453 `#`** depuis `792`, `* −184`)*.
      * `eng-kab` *(branches poussées `fix/eng-kab-top-gen-errors` + `feat/kab-noun-plurals-arrac-itran` + `feat/kab-eng-bidix-batch-2` : correctifs `bɣu`/`laq`/`fhem`/`sseqdec` → `<prs>`, `PRN+BE+ADJ`, `REGLA: ADJ`, `sseqdec` bidirectionnel, pluriels `arrac`/`warrac` et `itran`, +63 entrées bidix)* : **`* = 7 830 | @ = 3 | # = 205 {'bɛed': 13, 'aqcic': 13, 'tudert': 8, 'zdat': 6, 'tawacult': 6, 'eg': 5, 'cfu': 5, 'awi': 5}`** — **TER = 108,90 % | chrF++ = 16,98 | BLEU = 0,58** *(soit **−134 `#`** depuis `339`, `* −144`)*.
 
+     * **Ambiguïtés `/` en génération (`eng-kab`)** :
+       * `train[:2000]` : `1 193` → `195` → **`142` (−88,1 %)** après `fix/kab-canonical-gen-dir-lr` (`2e1fe71`) et `dir-lr-2` (`dba9b9f`).
+       * `train[:4000]` : `202` → **`114` (−43,6 %)** après `fix/kab-canonical-gen-dir-lr-3` (`8f71bba`).
+     * **`kab-eng` (dernier état mesuré, `main` + `apertium-kab` `master`)** : **`* = 6 833` (regex incluant `-`) `| @ = 0 | # = 35`** — **TER = 90,85 % | chrF++ = 22,05 | BLEU = 3,12**.
+     * **`eng-kab` (bilan `d0ebfed` + `55c6c3a`, avant la session `pregen.rlx`)** : `* = 5 990 | @ = 3 | # = 194 {'laq': 18, 'tudert': 7, 'zdat': 6, 'tawacult': 6, 'zmer': 6, 'beddel': 5, 'cfu': 5, 'ḍru': 4, 'anelmad': 4, 'awessar': 4}` — TER = 104,12 % | chrF++ = 19,09 | BLEU = 1,70 (`27/27`).
+     * **`eng-kab` (bilan vérifié 2026-12-19, `bff067d` + `7dd0e84` : `pregen.rlx` `<ann>` + `18 N_INV`, `SHOULD+PRN+VERB` & fallback `→ ilaq`, `have<vbhaver>` / `will<vbmod><past>` `'ve`/`'d`/`would`, `into → ɣer`, `must → laq`, `somebody ↔ walebɛaḍ`, `+91 <impf>`)** : **`* = 5 667 | @ = 3 | # = 187 {'tudert': 7, 'zdat': 6, 'tawacult': 6, 'zmer': 6, 'beddel': 5, 'ḍru': 5, 'cfu': 5, 'anelmad': 4, 'awessar': 4, 'addal': 4, 'ɛreḍ': 3, 'aḍar': 3}`** — **TER = 103,07 % | chrF++ = 19,40 | BLEU = 1,88** (`eng-kab-morphosyntax.tsv` : **`34/34`** ; `eng-kab-pregen.tsv` : **`18/18`**).
+     * **Validation monolingue (`apertium-kab`)** : `tests/run.py` **`10 716 / 10 716`** (0 échec analyse/génération) et `tests/run_extra.py` **`gold: 29, analysis-only: 33, forbidden: 13`** (**`0` échec**, `0` génération inattendue).
+     * **Positionnement qualité (bilan honnête)** : `apertium-kab` est au niveau **pré-release solide** (`86,28 %` de couverture) ; `kab-eng` (`TER 90,85 %`, `chrF++ 22,05`) et `eng-kab` (`TER 103,07 %`, `chrF++ 19,40`) restent au niveau **alpha / incubateur** (non comparables aux paires romanes proches WMT 2024 type espagnol–asturien/aragonais/aranais ; priorité à la chute des `*`, au *pro-drop*, au progressif `be + V-ing` et aux participes attributifs).
+
    * **Note technique sur les marqueurs `*` vs `@` (analyseur élagué)** : la paire `apertium-kab-eng` élague `automorf.bin` sur `kab-eng.dix`. Par conséquent, un mot connu d'`apertium-kab` mais absent de `kab-eng.dix` sort en **`*`** (et **non** en **`@`**). Un score `@ = 0` est donc normal, et les `*` bilingues mélangent les inconnus monolingues et bilingues.
 
 2. **Propreté avant tag `v0.5.4` finale** :
@@ -394,7 +405,7 @@ Toute nouvelle règle ajoutée dans `.t1x`, `.rlx`, `.lsx` ou `.twol` doit être
 
    * **1 020 formes directionnelles** (`-t-id`, `-k-id`, `-t-in`, `-k-in`) : **corrigées et vérifiées** sur `cee2dba`.
 
-   * **0** régression sur `tests/run.py` et `tests/run_tests.py` (`apertium-regtest` et `testvoc` : `[PRÉVU]`).
+   * **0** régression sur `tests/run.py` (`10 716/10 716`), `tests/run_extra.py` (`0` échec), `tests/eng-kab-morphosyntax.tsv` (`34/34`) et `tests/eng-kab-pregen.tsv` (`18/18` ; `frozen_test.tsv`, `apertium-regtest` et `testvoc` : `[PRÉVU]`).
 
 3. **Outillage dérivé (KDE / Pology)** : `lang/kab/rules/` (`CMakeLists.txt`, `rules.info`, `annex-state.rules` 408 règles, `orthography.rules`, `typography.rules`, `terminology.rules`) validé par `posieve check-rules -slang:kab`.
 
@@ -423,7 +434,7 @@ Sur le modèle des contributions pionnières de l'occitan et du norvégien (`pre
 | **3. Normalisation d'entrée standardisée** | `lang.norm.xml` + endpoint `/normalize` dans `apertium-apy` | Pendant côté *entrée* de `/pairprefs` : nettoie UTF-8 NFC, faux-amis Unicode, digraphes informels (`gh`, `3`) et diacritiques oubliés sans polluer le générateur principal | Toutes les langues peu dotées à saisie informelle | 
 | **4. Taxonomie de familles de langues** | `families.xml` dans `apertium-apy` / `apertium-html-tools` | Distingue les familles non traduisibles (*Tamazight*, *Scandinave*) des variantes `_variante` rattachées à un parent traduisible | Familles amazighes, scandinaves et macro-langues ISO | 
 
-Priorité de prototypage réaliste : commencer par **`pregen.rlx`** (déjà implémentable dans le pipeline `apertium-kab-eng`) et **`families.xml`** (issue ciblée côté `apertium-html-tools` / `apertium-apy`).
+Priorité de prototypage réaliste : **`pregen.rlx`** est **désormais implémenté et poussé** dans `apertium-kab-eng` (`feat/eng-kab-pregen-annex` @ `579ce60`, `18/18`) ; prochaine étape *upstream* : **`families.xml`** (issue ciblée côté `apertium-html-tools` / `apertium-apy`).
 
 **Constats d'audit C++ (`apertium-separable` 0.7.1 & `apertium-anaphora`)** :
 
