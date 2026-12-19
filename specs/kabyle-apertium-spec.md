@@ -1,6 +1,6 @@
 # Spécification d'implémentation — Apertium Kabyle (`apertium-kab` & `apertium-kab-eng`)
 
-* **Version** : `0.5.4` (alignement vérifié sur `apertium-kab@55c6c3a` [+ pile poussée `feat/kab-pprs-top-verbs`: `b67190e` → `3cee12a` → `7dd0e84` → `4dd959f`] & `apertium-kab-eng@d0ebfed` [+ pile poussée `feat/eng-kab-into-and-must`: `579ce60` → `430c16e` → `78c732f` → `bff067d`], statuts `[EN PLACE]`/`[PRÉVU]` séparés, audit C++ `apertium-separable`/`apertium-anaphora`)
+* **Version** : `0.5.4` (alignement vérifié sur `apertium-kab` `master` [incl. `1a018e8`, `dev/families.xml` `id="ber"`, `feat/kab-anelmad-waddal-nettissin-nekkenti`] & `apertium-kab-eng` `main` [incl. `8cb66fe`, `pro-drop`, `keep/those/yet`, `feat/eng-kab-phrasal-verbs-lsx`], + 8 règles standards issues de la littérature, sans variantes régionales ni `yemken`)
 
 * **Date** : 2026-12-19
 
@@ -60,10 +60,10 @@
 | `apertium-kab-eng.kab-eng.lrx` / `.eng-kab.v.lrx` | Sélection lexicale contextuelle + préférences (`-m`) | `.lrx` `[EN PLACE]` ; `.v.lrx` `[PRÉVU]` (absent) | 
 | `apertium-kab-eng.kab-eng.t1x` / `.eng-kab.t1x` | Règles de transfert structurel + négation + génitif + `ADJ`/`NUM`/`vbmod` | `[EN PLACE]` |
 | `apertium-kab-eng.eng-kab.t3x` | Postchunk (`macci_d` → `mačči d`, gestion des espaces de chunks) | `[EN PLACE]` | 
-| `apertium-kab-eng.eng-kab.pregen.rlx` | Pré-génération CG-3 (`<ann>` après `ANN_PREPS`, garde-fou `N_INV`, `*word` préservé via `sed -u -E` + `cg-proc -n`) | `[EN PLACE]` (poussé sur `feat/eng-kab-pregen-annex` @ `579ce60`, `18/18`) | 
+| `apertium-kab-eng.eng-kab.pregen.rlx` | Pré-génération CG-3 (`<ann>` après `ANN_PREPS`, garde-fou `19 N_INV`, `*word` préservé via `sed -u -E` + `cg-proc -n`) | `[EN PLACE]` (`main`, `18/18`) | 
 | `*.biprefs.rlx` | Préférences lexicales bilingues (variantes régionales) | `[PRÉVU]` (modèle `apertium-oci`, absent) | 
 | `modes.xml` | Définition des modes (`kab-eng`, `eng-kab`, `kab-norm`, variantes) | `[EN PLACE]` (`kab-eng`, `eng-kab`, élagage HFST) ; `kab-norm` / variantes `[PRÉVU]` | 
-| `tests/` | `pairs.tsv` (`10 716`), `analyze_only.tsv` (`33`), `gold.tsv` (`29`), `forbidden.tsv` (`13`), `run.py`, `run_extra.py`, `eng-kab-morphosyntax.tsv` (`34/34`), `eng-kab-pregen.tsv` (`18/18`) | `[EN PLACE]` (`frozen_test.tsv`, `apertium-regtest`, `testvoc` `[PRÉVU]`) | 
+| `tests/` | `pairs.tsv` (`10 716`), `analyze_only.tsv` (`33`), `gold.tsv` (`29`), `forbidden.tsv` (`13`), `run.py`, `run_extra.py`, `eng-kab-morphosyntax.tsv` (`47/47`), `eng-kab-pregen.tsv` (`18/18`) | `[EN PLACE]` (`frozen_test.tsv`, `apertium-regtest`, `testvoc` `[PRÉVU]`) | 
 | **Intégration externe : `pology/lang/kab/rules/`** | Règles KDE/Lokalize dérivées (`annex-state.rules` 408 règles, `orthography.rules`, `typography.rules`, `terminology.rules`) | Validé par `posieve` | 
 
 ## 3. Jeu de balises (`<sdefs>`) — Stratégie `v0.5.x` vs `v0.6`
@@ -159,6 +159,10 @@ Chaque nom variable est enregistré sous **un seul lemme** (forme de citation à
 
 4. **Aoriste intensif** (`<impf>`) : employé à l'habituel/progressif et dans `ur + [Aor. Int.] + ara`
 
+5. **Aoriste nu enchaîné / cadré et modaux impersonnels** :
+   * **Aoriste nu (*bare / framed / chained aorist*, Manseri 1999)** : en position non initiale (après impératif, prétérit ou subordonnée temporelle), un verbe à l'aoriste sans `ad` hérite de la valeur aspectuo-temporelle du cadre précédent.
+   * **Modaux impersonnels (`ilaq`)** : conjugués à la `3sg.M` au prétérit (valeur impersonnelle non passée) et suivis de `ad` + aoriste (ou intensif).
+
 ### 5.2 Accord sujet des verbes d'action (`<actv>`) et règle des préfixes (`y-` / `ye-` / `i-`)
 
 Pour les verbes réguliers (non marqués), les préfixes personnels `3sg.M`, `2sg`/`3sg.F`/`2pl`, `1pl` sont déterminés dans `.twol` par l'attaque du thème verbal :
@@ -179,6 +183,8 @@ Tableau complet des désinences (`1sg` / `2sg` avec apophonie `-a → -i` au pr�
 
 * **Impératif (`<imp>`)** : `2sg` = `thème` (*ruḥ*, *awi*) ; `2pl.M` = `thème + -et/-t` ; `2pl.F` = `thème + -emt/-mt`.
 
+* **Prohibitif asymétrique (Mettouchi 2018)** : l'aoriste simple est exclu à l'impératif négatif. La forme standard combine **`ur` + thème d'aoriste intensif (`<impf>`) + désinences d'impératif** (`-∅`, `-et`, `-emt`), à appliquer côté `apertium-kab.kab.rlx` comme côté `eng-kab.t1x` (*Don't + V!* → `ur + <impf_imp> + ara`).
+
 * **Participe (`<pprs>` / `<pp>`)** : affirmatif = `3sg.M + -n` (`yuran`, `yarun`, `yettarun`) ; négatif = `n- + thème (<neg> ou <impf>) + -n` **sans préfixe `y-`** (`ur nurin`, `ur nettarun`).
 
 ### 5.3 Verbes d'état (`<stat>`, *imyagen n tɣara*)
@@ -195,7 +201,7 @@ Tableau complet des désinences (`1sg` / `2sg` avec apophonie `-a → -i` au pr�
 
 * **Harmonie d'antériorité / sibilance du causatif (`s-`/`ss-`)** : assimilation du préfixe causatif avec les consonnes sifflantes/chuintantes et emphatiques de la racine.
 
-* **Alternance simple / tendue (gémination morphologique)** : marque centrale de l'aoriste intensif (`<impf>`), du passif (`ttw-`/`ttu-`) et de certains dérivés nominaux.
+* **Alternance simple / tendue (gémination morphologique)** : marque centrale de l'aoriste intensif (`<impf>`), du passif (`ttw-`/`ttu-`) et de certains dérivés nominaux. Alternances consonantiques standards : **`ɣ → qq`**, **`y → gg`**, **`w → bb`**.
 
 * **Épenthèse du schwa `e`, assimilations et labialisation** : insertion de `e` dans les groupes consonantiques lourds (`CCC`, `CC#`), assimilations de voisement/emphase aux frontières (autour de `n`, `s`, `deg`/`seg`), et préservation du trait de labialisation (`kʷ`, `gʷ`, `qʷ`, `xʷ`, `ɣʷ`).
 
@@ -255,9 +261,11 @@ Tableau complet des désinences (`1sg` / `2sg` avec apophonie `-a → -i` au pr�
 
 2. **Désambiguïsation `<ann>` vs `<el>`** :
 
-   * Sélectionner `<ann>` après : sujet postverbal (**même séparé du verbe par d'autres constituants**), **objet direct lexical redoublé par un clitique objet sur le verbe (*clitic doubling*)**, `deg`, `seg`/`si`, `ɣer`, `ɣef`, `fell`, **`s` instrumental**, `ger`, `zdat`, `ddaw`, `nnig`, `n` génitif, `sin`/`snat` (et `n` après cardinaux > 2).
+   * Sélectionner `<ann>` après : sujet postverbal (**même séparé du verbe par d'autres constituants**), **objet direct lexical redoublé par un clitique objet sur le verbe (*clitic doubling*)**, `deg`, `seg`/`si`, `ɣer`, `ɣef`, `fell`, **`s` instrumental**, `ger`, `zdat`, `ddaw`, `nnig`, prépositions composées par agglutination (ex. *sennig*, Azedine Idir 2024), `n` génitif, **morphèmes relationnels (`bu`, `m`, `we`, `at`, `sut`, Mettouchi & Frajzyngier)**, et **cardinaux de `1` à `10` ainsi que les composés se terminant par `1–10`** (ex. *yiwen weqcic*, *snat teqcicin* ; `n` au-delà).
 
-   * Sélectionner `<el>` après : objet direct postverbal **non redoublé par un clitique**, sujet préverbal topicalisé, copule `d` (prédicat), `ar`, `qbel`, `mebla`, `amzun d`, vocatif `a`, et **`s` directionnel**.
+   * Sélectionner `<el>` après : objet direct postverbal **non redoublé par un clitique**, sujet préverbal topicalisé, copule `d` (prédicat), `ar`, `qbel`, `mebla`, `amzun d`, vocatif **`a`** (devant consonne) / **`ay`** (devant voyelle), et **`s` directionnel**.
+
+* **Verbes labiles (> 250 lemmes, Chaker 1984 ; Mettouchi & Schiattarella)** : en l'absence de clitique objet, **`[N_ABS V]`** indique un sujet (emploi intransitif), tandis qu'après le verbe l'état nominal départage sujet (**`<ann>`**) et objet (**`<el>`**).
 
 3. **Double valeur sémantique de `s` (`kab → eng`)** :
 
@@ -327,9 +335,9 @@ Le dictionnaire bilingue traduit séparément le verbe et ses pronoms. Le transf
 
 * **Côté `eng-kab.lsx` (*phrasal verbs* anglais)** :
 
-  * Déjà actifs : *look for*, *wake up*, *come back*.
+  * Déjà actifs (`main`, format bidix RL `<r>verb<g><b/>part</g><s n="vblex"/></r>`) : *look for*, *wake up*, *come back*, *go out*, *get out*, *get up*, *come in*, *go back*, *get back*, *sit down*.
 
-  * Extensions prioritaires : *find out*, *go out*, *come in*, *give up*, *turn on / off*, *sit down*, *stand up* (en reliant les verbes de déplacement à `-d`/`-id` ventif vs `-n`/`-in` andatif).
+  * Extensions prioritaires : *stand up* et *hurry up* (bloqués par le trimming de `eng-kab.automorf.bin`), *find out*, *give up*, *turn on / off* (en reliant les verbes de déplacement à `-d`/`-id` ventif vs `-n`/`-in` andatif).
 
 ### 10.3 Catalogue de transfert structurel `eng ↔ kab` (`.t1x` / `.t2x`)
 
@@ -393,9 +401,10 @@ Toute nouvelle règle ajoutée dans `.t1x`, `.rlx`, `.lsx` ou `.twol` doit être
        * `train[:4000]` : `202` → **`114` (−43,6 %)** après `fix/kab-canonical-gen-dir-lr-3` (`8f71bba`).
      * **`kab-eng` (dernier état mesuré, `main` + `apertium-kab` `master`)** : **`* = 6 833` (regex incluant `-`) `| @ = 0 | # = 35`** — **TER = 90,85 % | chrF++ = 22,05 | BLEU = 3,12**.
      * **`eng-kab` (bilan `d0ebfed` + `55c6c3a`, avant la session `pregen.rlx`)** : `* = 5 990 | @ = 3 | # = 194 {'laq': 18, 'tudert': 7, 'zdat': 6, 'tawacult': 6, 'zmer': 6, 'beddel': 5, 'cfu': 5, 'ḍru': 4, 'anelmad': 4, 'awessar': 4}` — TER = 104,12 % | chrF++ = 19,09 | BLEU = 1,70 (`27/27`).
-     * **`eng-kab` (bilan vérifié 2026-12-19, `bff067d` + `7dd0e84` : `pregen.rlx` `<ann>` + `18 N_INV`, `SHOULD+PRN+VERB` & fallback `→ ilaq`, `have<vbhaver>` / `will<vbmod><past>` `'ve`/`'d`/`would`, `into → ɣer`, `must → laq`, `somebody ↔ walebɛaḍ`, `+91 <impf>`)** : **`* = 5 667 | @ = 3 | # = 187 {'tudert': 7, 'zdat': 6, 'tawacult': 6, 'zmer': 6, 'beddel': 5, 'ḍru': 5, 'cfu': 5, 'anelmad': 4, 'awessar': 4, 'addal': 4, 'ɛreḍ': 3, 'aḍar': 3}`** — **TER = 103,07 % | chrF++ = 19,40 | BLEU = 1,88** (`eng-kab-morphosyntax.tsv` : **`34/34`** ; `eng-kab-pregen.tsv` : **`18/18`**).
+     * **`eng-kab` (`bff067d` + `7dd0e84`)** : `* = 5 667 | @ = 3 | # = 187` — TER = 103,07 % | chrF++ = 19,40 | BLEU = 1,88 (`34/34` ; `18/18`).
+     * **`eng-kab` (dernier état mergé `main` + `master`, incl. `pro-drop`, progressif `la`, `keep/those/yet`, `phrasal verbs lsx`, `taggara<f>`, `lehna<f>`, `French<sg>`, `prn.subj.*`, `anelmad`/`waddal`/`nettissin`/`nekkenti`)** : **`* = 5 592 | @ = 3 | # = 176 {'tudert': 7, 'zdat': 6, 'tawacult': 6, 'ssiwel': 5, 'cfu': 5, 'ɛreḍ': 4, 'awessar': 4, '20*th': 4, 'addal': 4, '3#0': 3, 'els': 3, 'aḍar': 3}`** — **TER = 97,85 % | chrF++ = 19,53 | BLEU = 2,08** (`eng-kab-morphosyntax.tsv` : **`47/47`** ; `eng-kab-pregen.tsv` : **`18/18`**).
      * **Validation monolingue (`apertium-kab`)** : `tests/run.py` **`10 716 / 10 716`** (0 échec analyse/génération) et `tests/run_extra.py` **`gold: 29, analysis-only: 33, forbidden: 13`** (**`0` échec**, `0` génération inattendue).
-     * **Positionnement qualité (bilan honnête)** : `apertium-kab` est au niveau **pré-release solide** (`86,28 %` de couverture) ; `kab-eng` (`TER 90,85 %`, `chrF++ 22,05`) et `eng-kab` (`TER 103,07 %`, `chrF++ 19,40`) restent au niveau **alpha / incubateur** (non comparables aux paires romanes proches WMT 2024 type espagnol–asturien/aragonais/aranais ; priorité à la chute des `*`, au *pro-drop*, au progressif `be + V-ing` et aux participes attributifs).
+     * **Positionnement qualité (bilan honnête)** : `apertium-kab` est au niveau **pré-release solide** (`86,28 %` de couverture) ; `kab-eng` (`TER 90,85 %`, `chrF++ 22,05`) et `eng-kab` (`TER 97,85 %`, `chrF++ 19,53`, `BLEU 2,08`) restent au niveau **alpha / incubateur** (non comparables aux paires romanes proches WMT 2024 type espagnol–asturien/aragonais/aranais ; priorité à la chute des `*`, au *pro-drop*, au progressif `be + V-ing` et aux participes attributifs).
 
    * **Note technique sur les marqueurs `*` vs `@` (analyseur élagué)** : la paire `apertium-kab-eng` élague `automorf.bin` sur `kab-eng.dix`. Par conséquent, un mot connu d'`apertium-kab` mais absent de `kab-eng.dix` sort en **`*`** (et **non** en **`@`**). Un score `@ = 0` est donc normal, et les `*` bilingues mélangent les inconnus monolingues et bilingues.
 
@@ -405,7 +414,7 @@ Toute nouvelle règle ajoutée dans `.t1x`, `.rlx`, `.lsx` ou `.twol` doit être
 
    * **1 020 formes directionnelles** (`-t-id`, `-k-id`, `-t-in`, `-k-in`) : **corrigées et vérifiées** sur `cee2dba`.
 
-   * **0** régression sur `tests/run.py` (`10 716/10 716`), `tests/run_extra.py` (`0` échec), `tests/eng-kab-morphosyntax.tsv` (`34/34`) et `tests/eng-kab-pregen.tsv` (`18/18` ; `frozen_test.tsv`, `apertium-regtest` et `testvoc` : `[PRÉVU]`).
+   * **0** régression sur `tests/run.py` (`10 716/10 716`), `tests/run_extra.py` (`0` échec), `tests/eng-kab-morphosyntax.tsv` (`47/47`) et `tests/eng-kab-pregen.tsv` (`18/18` ; `frozen_test.tsv`, `apertium-regtest` et `testvoc` : `[PRÉVU]`).
 
 3. **Outillage dérivé (KDE / Pology)** : `lang/kab/rules/` (`CMakeLists.txt`, `rules.info`, `annex-state.rules` 408 règles, `orthography.rules`, `typography.rules`, `terminology.rules`) validé par `posieve check-rules -slang:kab`.
 
@@ -434,7 +443,7 @@ Sur le modèle des contributions pionnières de l'occitan et du norvégien (`pre
 | **3. Normalisation d'entrée standardisée** | `lang.norm.xml` + endpoint `/normalize` dans `apertium-apy` | Pendant côté *entrée* de `/pairprefs` : nettoie UTF-8 NFC, faux-amis Unicode, digraphes informels (`gh`, `3`) et diacritiques oubliés sans polluer le générateur principal | Toutes les langues peu dotées à saisie informelle | 
 | **4. Taxonomie de familles de langues** | `families.xml` dans `apertium-apy` / `apertium-html-tools` | Distingue les familles non traduisibles (*Tamazight*, *Scandinave*) des variantes `_variante` rattachées à un parent traduisible | Familles amazighes, scandinaves et macro-langues ISO | 
 
-Priorité de prototypage réaliste : **`pregen.rlx`** est **désormais implémenté et poussé** dans `apertium-kab-eng` (`feat/eng-kab-pregen-annex` @ `579ce60`, `18/18`) ; prochaine étape *upstream* : **`families.xml`** (issue ciblée côté `apertium-html-tools` / `apertium-apy`).
+Priorité de prototypage réaliste : **`pregen.rlx`** (`apertium-kab-eng` `main`, `18/18`) et **`families.xml`** (`id="ber"` dans `apertium-kab/dev/families.xml` et `kabyle-specs/apertium-html-tools` **`52/52` Jest PASS**) sont **désormais implémentés et mergés** ; prochaine étape *upstream* : **`apertium-apy`**.
 
 **Constats d'audit C++ (`apertium-separable` 0.7.1 & `apertium-anaphora`)** :
 
