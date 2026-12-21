@@ -39,6 +39,7 @@
 | `dev/tags.tsv` | Registre canonique des balises `<sdefs>` | `[EN PLACE]` |
 | `dev/themes.tsv` | Table explicite des thèmes verbaux (`1 155` lemmes / `6 064` lignes) | `[EN PLACE]` |
 | `dev/families.xml` | Déclaration de la famille amazighe (`id="ber"`) | `[EN PLACE]` |
+| `dev/extract_candidates.py` & `dev/apply_candidates.py` | Extraction sur split mining (`train[:25000]`) + filtrage NFC/liste noire + double-check round-trip `autogen` | `[EN PLACE]` |
 | `kab-eng.dix` | Dictionnaire bilingue `apertium-kab-eng` (MWE prioritaires) | `[EN PLACE]` |
 | `apertium-kab-eng.kab-eng.lsx` / `.eng-kab.lsx` | Séquences discontinues (`ur … ara`, *phrasal verbs*) | `[EN PLACE]` |
 | `apertium-kab-eng.kab-eng.lrx` / `.eng-kab.v.lrx` | Sélection lexicale contextuelle + préférences (`-m`) | `.lrx` `[EN PLACE]` ; `.v.lrx` `[PRÉVU]` |
@@ -114,10 +115,10 @@ Chaque nom variable est enregistré sous **un seul lemme** (forme de citation à
 ### 4.4 Pluriels, voyelles constantes et dérivation nominale
 
 * **Voyelles initiales alternantes vs constantes (`[+C]`)** : distinction phonologique (Basset & Picard) entre voyelles soumises à la réduction à l'état d'annexion / alternance `a- → i-` au pluriel, et voyelles constantes.
-* **Pluriels** : prise en charge des pluriels **externes** (suffixation + alternance initiale), **internes / brisés** (ex. *taddart → tuddar*), **mixtes** et **supplétifs**. En kabyle standard, le pluriel généré canonique de `tameṭṭut<n><f><pl>` est **`tilawin`** (`lxalat` étant également attesté en usage ; la forme régularisée `timeṭṭutan` est restreinte à `Dir/LR` en analyse uniquement).
+* **Pluriels** : prise en charge des pluriels **externes** (suffixation + alternance initiale), **internes / brisés** (ex. *taddart → tuddar*), **mixtes** et **supplétifs**. En kabyle standard, le pluriel généré canonique de `tameṭṭut<n><f><pl>` est **`tilawin`** (`lxalat` étant également attesté en usage ; la forme régularisée `timeṭṭutan` est restreinte à `Dir/LR` en analyse uniquement). Piège lexical à ne pas confondre : **`tudrin`** est le pluriel de `taddart` (*village*), jamais de `tudert` (*vie*).
 * **Opposition collectif vs nom d'unité** : dérivation collectif ↔ nom d'unité féminin (`ta-…-t`).
 * **Dérivation nominale (`V → N`)** : nom d'action (*masdar*), nom d'agent (`am-`/`im-`, féminin `tam-…-t`), diminutifs / féminisations (`ta-…-t`).
-* **Possession inaliénable (parenté)** : paradigme possessif spécifique sur une classe fermée (`baba`, `yemma`, `gma`, etc.).
+* **Possession inaliénable (parenté)** : paradigme possessif spécifique sur une classe fermée (`baba`, `yemma`, `gma`, etc.) avec épenthèse **`-t-`** au pluriel (`gma-tneɣ`, `gma-twen`, `gma-tkent`, `gma-tsen`, `gma-tsent`), à distinguer d'un nom commun à finale vocalique comme `tama` (`tama-w`, `tama-nneɣ`).
 * **Numéraux** : opposition masculin/féminin sur les premiers cardinaux (`yiwen`/`yiwet`, `sin`/`snat`), et construction avec `n` + `<ann>` au-delà.
 
 ## 5. Morphologie verbale (4 thèmes, accord, dérivation)
@@ -194,7 +195,7 @@ Pour les verbes réguliers, les préfixes personnels (`3sg.M`, `2sg`/`3sg.F`/`2p
    * **`-id` / `-in`** uniquement après un **DO** à finale consonantique (`-t-id`, `-t-in`, `-tt-id`, `-k-id`, `-k-in`, `-kem-id`, `-ken-id`, `-kent-id`, `-ten-id`, `-tent-id`, `ad t-id-yawi`).
    * **`-d` / `-n`** directement après le verbe, un **IO**, ou un DO vocalique (`-yi-d`, `-yi-n`).
    * **`d-` préverbal** : après une particule préverbale (`ad`, `ur`), le ventif se place **avant** le verbe avec trait d'union (`ad d-yas`, `ur d-ttaseɣ ara`, `ur d-iruḥ ara`) ; à l'accompli affirmatif sans particule, il suit le verbe (`yusa-d`). Pour *come*, `eng-kab` génère toujours le ventif.
-2. **Possessif 3sg `-s` / `-is`** : `-s` après voyelle ; `-is` dominant après consonne.
+2. **Possessif 3sg `-s` / `-is`** : `-s` après voyelle ; `-is` dominant après consonne. Balise canonique dans `apertium-kab.kab.lexd` : **`<px><p3><sg>` épicène** (sans `<m>` ni `<f>`).
 3. **Aphérèse `1pl`** : `aɣ` → `ɣ-` après particule préverbale (avec tiret, distinct du suffixe sujet 1sg `-ɣ`).
 4. **Épenthèse `[j]` sur `ak`/`am`/`as`** : interdite après consonne ; attestée après voyelle (`awi-yas-t-id`, `-yak`/`-yam` en analyse) ; aucune épenthèse après consonne en génération.
 
@@ -223,7 +224,7 @@ Pour les verbes réguliers, les préfixes personnels (`3sg.M`, `2sg`/`3sg.F`/`2p
 ## 8. Pipeline d'alimentation, transfert et élagage (`apertium-kab-eng`)
 
 1. **Sources monolingues (`apertium-kab`)** : `taqbaylit/hunspell-kab`, `taqbaylit/kabyle-toponyms`, `taqbaylit/kabyle-named-entities`, validés sur `taqbaylit/tatoeba-kabyle-mono-cleaned`.
-2. **Dictionnaire bilingue et `.lrx`** : extraction depuis `taqbaylit/tatoeba-en-kab` (`train[:25000]`, hors split gelé), `taqbaylit/kabyle-english-TM` et `taqbaylit/weblate-kabyle`.
+2. **Dictionnaire bilingue et `.lrx`** : extraction depuis `taqbaylit/tatoeba-en-kab` (`train[:25000]`, hors split gelé), `taqbaylit/kabyle-english-TM` et `taqbaylit/weblate-kabyle`. Pour l'analyse en lot : utiliser **`kab-morph`** (HFST) côté kabyle et **`apertium-destxt | lt-proc -w eng.automorf.bin`** côté anglais, avec double-check round-trip `autogen` obligatoire. Côté `apertium-eng`, respecter la graphie britannique (`r="LR"` `recognise`, en gardant `r="RL"` `recognize` si besoin).
 3. **Transfert structurel (`.t1x`)** : réordonnancement VSO ↔ SVO, négation `ur … ara`, accord/place `ADJ`/`NUM`, modaux (`vbmod.*`, `yessefk`/`laq`), interrogatifs (`anwa`/`anta`/`acu`/`anda`/`ayen`/`melmi` + `i`), fusion `DET.pos + NOM → NOM-possessif`.
 4. **Point de décision unique `<ann>`/`<el>` en génération (`eng → kab`)** : `.t1x` attribue l'état sur les constructions directes ; `eng-kab.pregen.rlx` (`cg-proc -n`) résout les cas restants avec garde-fou `N_INV` et repli `<el>`.
 5. **Élagage HFST** : le monolingue reste complet ; la paire élague les transducteurs sur `kab-eng.dix` (conséquence : un mot connu de `apertium-kab` mais absent de `kab-eng.dix` sort en `*`, non en `@`).
@@ -249,6 +250,10 @@ Traduction séparée du verbe et des pronoms dans le `bidix`. Le transfert (`.t1
 ### 10.3 Règles de transfert `eng ↔ kab` (`.t1x`)
 * **`kab-eng.t1x` `[EN PLACE]`** : `UR + AD + VERB`, `UR + VERB`, `DROP ARA`, `DROP AY`, `PRN + D`, `PR + PX`, `NOM (strip ann)`, `ADJ (strip gender/number)`, `VBSER (ili)`, `IMAN`, `YESSEFK/LAQ + AD + VERB` (`must`), `ITG + I` (`who is` / suppression du `i` relatif).
 * **`eng-kab.t1x` `[EN PLACE]`** : `PRN + BE + ADJ (stat)`, `HOW + FAR`, `DO + PRN + VERB`, `PRN + DO + NOT + VERB` (`ur … ara`), `ADJ NOM → NOM ADJ`, `NUM (sp)`, `vbmod.*`, prohibitif `don't + V!` → `ur + <impf_imp> + ara`, réfléchis `iman-*`.
+* **Contraintes vérifiées dans `kab-eng.t1x`** :
+  * **Validité `transfer.dtd`** : `<choose>` englobe toujours `<out><chunk>…</chunk></out>`, jamais `<lu>` à l'intérieur d'un `<chunk>`.
+  * **Cibles `tl` `<adj>` (verbes d'état `r="LR"` → `<adj>` / `<adj><sint>`)** : dans **toutes** les règles verbales (`AD+VERB`, `D+VERB`, `YESSEFK/LAQ+AD+VERB`, etc.), tester `a_vtype == adj`, supprimer `<inf>`/`<pres>`/`<past>` et préserver `<a_sint>`, en insérant `be<vbser.inf>` après `will`/`must`.
+  * **Cibles `tl` `<num>` (`REGLA: NOM`)** : tester `a_pos == num` pour émettre `<num><pl>` au lieu de `<n><sg>` (ex. `tlatin` → `thirty<num><pl>`).
 * **Chantiers prioritaires** : fusion complète `DET.pos + NOM → NOM-possessif`, progressif `be + V-ing → la + <impf>`, futur `will + V → ad + <aor>`, réduction du *pro-drop* en `eng-kab`, restitution du pronom sujet et présent négatif en `kab-eng` (`ur ssineɣ ara` → *I don't know*).
 
 ### 10.4 Garde-fous syntaxiques
@@ -275,9 +280,9 @@ Toute nouvelle règle `.t1x`, `.rlx`, `.lsx` ou `.twol` devrait inclure au moins
 
 | Composant / Direction | Couverture / Scores vérifiés | Tests automatisés | Maturité |
 | ----- | ----- | ----- | ----- |
-| `apertium-kab` (monolingue) | Couverture `automorf` non élagué : **`86,28 %`** (`29 316 / 33 978`) | `run.py` **`10 716/10 716`**, `run_extra.py` **`0` échec** (`29` gold, `33` analysis-only, `13` forbidden) | Pré-release solide |
-| `kab-eng` (`5 000` paires) | `* = 6 620` · `@ = 0` · `# = 35` · `TER = 90,27 %` · `chrF++ = 22,34` · `BLEU = 3,27` | CI GitHub Actions verte (`eval_frozen.py`) | Alpha / incubateur |
-| `eng-kab` (`5 000` paires) | `* = 5 352` · `@ = 3` · `# = 117` · `TER = 97,59 %` · `chrF++ = 19,84` · `BLEU = 2,16` | `morphosyntax`: **`54/54`**, `pregen`: **`18/18`**, CI verte | Alpha / incubateur |
+| `apertium-kab` (monolingue) | Couverture `automorf` non élagué : **`86,28 %`** (`29 316 / 33 978`) | `run.py` **`10 703/10 703`**, `run_extra.py` **`0` échec** (`29` gold, `33` analysis-only, `13` forbidden) | Pré-release solide |
+| `kab-eng` (`5 000` paires) | `* = 6 278` · `@ = 0` · `# = 12` · `TER = 89,83 %` · `chrF++ = 22,91` · `BLEU = 3,49` | CI GitHub Actions verte (`eval_frozen.py`) | Alpha / incubateur |
+| `eng-kab` (`5 000` paires) | `* = 4 985` · `@ = 3` · `# = 121` · `TER = 97,20 %` · `chrF++ = 20,32` · `BLEU = 2,22` | `morphosyntax`: **`54/54`**, `pregen`: **`18/18`**, CI verte | Alpha / incubateur |
 | `apertium-shi` (monolingue) | Couverture `shi_latn` (`[:18000]`) : **`50,94 %`** (`40 640 / 79 782`) | `tests/run.py` **`103/103`**, CI verte (zéro `γ`/`ε`/`˚`/`°`) | Socle fonctionnel |
 | `apertium-kab-shi` (hub `ber`) | `bidix` `172/208` LR · `176/213` RL · `58/58` formes bout en bout propres | `test_transfer.py` **`2/2`** (`ur + V + ara` ↔ `ur + V`), live Render | Socle fonctionnel |
 | `pology/lang/kab/rules/` | 408 règles `annex-state` + orthographe/typo/termino | `posieve check-rules -slang:kab` | En place |
