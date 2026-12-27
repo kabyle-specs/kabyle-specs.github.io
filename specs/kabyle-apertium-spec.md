@@ -33,7 +33,9 @@
 Conformément à la discipline de la *Spécification de collation kabyle v0.8*, chaque règle normative distingue explicitement son niveau de preuve :
 
 * **Vérifié directement** : comportement confirmé dans les fichiers sources (`apertium-kab.kab.lexd`, `.twol`, `.rlx`, `apertium-kab-eng.kab-eng.dix`, `.t1x`, `eng-kab.pregen.rlx`, `modes.xml`), les binaires compilés (`kab.automorf.bin`, `kab.autogen.bin`, `eng.automorf.bin`), la suite automatisée (`tests/run.py`, `tests/run_extra.py`), ou le split gelé étanche (`tests/frozen_test.tsv`, `5 000` paires hors `train[:25000]`).
+
 * **Identifié (source externe)** : règle issue de la littérature linguistique kabyle citée (Chaker, Mettouchi, Manseri, Basset & Picard, Dallet, Naït-Zerrad, Azedine Idir), non re-prouvée automatiquement sur chaque entrée hors tests dédiés.
+
 * **Anomalie connue** : incohérence vérifiée dans un dépôt ou un outil *upstream* (`apertium-eng`, étiquetages hérités dans `kab.lexd`), isolée explicitement afin de ne pas être propagée.
 
 ## 1. Principes directeurs et conventions
@@ -320,6 +322,7 @@ Pour les verbes réguliers, les préfixes personnels (`3sg.M`, `2sg`/`3sg.F`/`2p
 3. **Transfert structurel (`.t1x`)** : réordonnancement VSO ↔ SVO, négation `ur … ara`, accord/place `ADJ`/`NUM`, modaux (`vbmod.*`, `yessefk`/`laq`), interrogatifs (`anwa`/`anta`/`acu`/`anda`/`ayen`/`melmi` + `i`), fusion `DET.pos + NOM → NOM-possessif`.
 
 4. **Point de décision unique `<ann>`/`<el>` en génération (`eng → kab`)** : `.t1x` attribue l'état sur les constructions directes ; `eng-kab.pregen.rlx` (`cg-proc -n`) résout les cas restants avec garde-fou `N_INV` et repli `<el>`.
+
    * **Séparation `d<pr>` vs `d<prt>`** : `eng-kab.pregen.rlx` **DOIT** déclencher `<ann>` après **`d<pr>`** (« et », présent dans `LIST ANN_PREPS`), et **NE DOIT PAS** déclencher `<ann>` après la copule **`d<prt>`** (qui laisse `<el>`).
 
 5. **Repliement d'espaces après suppression de tokens (`modes.xml`)** : lorsqu'une règle `t1x` supprime une unité lexicale via `<action/>` vide (ex. `REGLA: DROP DET`, `REGLA: DROP ADJ_OWN`), Apertium conserve les deux blancs adjacents (`103` doubles espaces / `500` phrases observés avant correctif). Le pipeline `eng-kab` **DOIT** appliquer `s/\$ {2,}\^/$ ^/g` dans le filtre `sed` post-`t3x` de `modes.xml` (ne modifie ni l'indentation, ni les tabulations, ni les superblanks HTML).
@@ -371,7 +374,9 @@ Traduction séparée du verbe et des pronoms dans le `bidix`. Le transfert (`.t1
 ### 10.3bis Pièges techniques vérifiés (`t1x` / `lt-trim`)
 
 * **`<cat-item lemma="..."/>`** : dans Apertium `t1x`, l'attribut `lemma` matche le lemme **source** (`sl`), jamais le lemme cible (`tl`).
+
 * **Règles sur mot source absent du bidix** : `lt-trim` élaguant avant `t1x`, toute règle ciblant un mot anglais absent du bidix requiert une entrée `r="RL"` dans `kab-eng.dix`. Si ce mot peut aussi apparaître isolément hors du motif multi-mots, une règle de repli `DROP` **DOIT** empêcher les fuites de génération (ex. `#iman` sur `own<adj>`).
+
 * **Virgule collée sans espace (`ADJ , ADJ NOM`)** : la sortie du séparateur vide après la virgule peut absorber le premier `<b/>` ; vérifier la surface finale générée (un `<b/><b/>` entre `nom` et `adj1` produit un espace simple correct sur `asmel ilelli`).
 
 ### 10.4 Garde-fous syntaxiques et anomalies connues
@@ -384,7 +389,7 @@ Traduction séparée du verbe et des pronoms dans le `bidix`. Le transfert (`.t1
 
 * **Verbes d'état vs `<adj>` (`mecṭuḥ`, `ḥmu`)** : ces entrées sont enregistrées comme `<vblex>` d'état dans `apertium-kab.kab.lexd` ; leur émission en `<adj>` côté `eng-kab` génère directement `#mecṭuḥ` / `#ḥmu` dans le benchmark gelé (à résoudre côté transfert, sans créer de faux `<adj>` dans le monolingue).
 
-* **Anomalies d'étiquetage connues à ne pas propager** : dans `apertium-kab.kab.lexd`, `ɣas` et `nezzeh` sont actuellement étiquetés à tort en `<vblex><imp><p2><sg>` ; ils **NE DOIVENT PAS** être ajoutés au bidix sous cette catégorie avant correction monolingue.
+* **Anomalies d'étiquetage corrigées (`c4b4d97` / `d598e54`)** : `ɣas` (`<cnjsub>`) et `nezzeh` (`<adv>`) ont été purgés de leurs anciens paradigmes verbaux fictifs (`-162` lignes `<vblex>`) et ne doivent pas être réintroduits comme `<vblex>`.
 
 ### 10.5 Mode séparé de normalisation clavier (`kab-norm`) — `[PRÉVU]`
 
@@ -409,13 +414,13 @@ Toute nouvelle règle `.t1x`, `.rlx`, `.lsx` ou `.twol` devrait inclure au moins
 | Composant / Direction | Couverture / Scores vérifiés | Tests automatisés | Maturité | 
 | ----- | ----- | ----- | ----- | 
 | `apertium-kab` (monolingue) | Couverture `automorf` non élagué : **`86,28 %`** (`29 316 / 33 978`) | `run.py` **`10 703/10 703`**, `run_extra.py` **`0` échec** (`29` gold, `33` analysis-only, `13` forbidden) | Pré-release solide | 
-| `kab-eng` (`5 000` paires) | `* = 6 112` · `@ = 0` · `# = 12` · `TER = 89,76 %` · `chrF++ = 23,06` · `BLEU = 3,52` | CI GitHub Actions verte (`eval_frozen.py`) | Alpha / incubateur | 
-| `eng-kab` (`5 000` paires) | `* = 4 849` · `@ = 3` · `# = 121` · `TER = 96,65 %` · `chrF++ = 20,50` · `BLEU = 2,28` | `morphosyntax`: **`54/54`**, `pregen`: **`18/18`**, doubles espaces `103 → 0` / 500 phrases, CI verte | Alpha / incubateur | 
+| `kab-eng` (`5 000` paires) | `* = 6 068` · `@ = 0` · `# = 12` · `TER = 89,73 %` · `chrF++ = 23,11` · `BLEU = 3,54` | CI verte (`eval_frozen.py`), `PROBLEMS` + OFTC (`83af8c7`) | Incubateur / *nursery* | 
+| `eng-kab` (`5 000` paires) | `* = 4 844` · `@ = 3` · `# = 103` · `TER = 96,65 %` · `chrF++ = 20,52` · `BLEU = 2,30` | `morphosyntax`: **`54/54`**, `pregen`: **`18/18`**, doubles espaces `103 → 0` / 500 phrases, `PROBLEMS` + OFTC (`83af8c7`) | Incubateur / *nursery* | 
 | `apertium-shi` (monolingue) | Couverture `shi_latn` (`[:18000]`) : **`50,94 %`** (`40 640 / 79 782`) | `tests/run.py` **`103/103`**, CI verte (zéro `γ`/`ε`/`˚`/`°`) | Socle fonctionnel | 
 | `apertium-kab-shi` (hub `ber`) | `bidix` `172/208` LR · `176/213` RL · `58/58` formes bout en bout propres | `test_transfer.py` **`2/2`** (`ur + V + ara` ↔ `ur + V`), live Render | Socle fonctionnel | 
 | `pology/lang/kab/rules/` | 408 règles `annex-state` + orthographe/typo/termino | `posieve check-rules -slang:kab` | En place | 
 
-**Critères de passage avant tag `v0.5.4` finale** : 0 erreur `#` hors limites *upstream* (`#Kabyle`), 0 régression sur toutes les suites ci-dessus, et ajout progressif d'`apertium-regtest` / `testvoc`.
+**Critères de passage avant tag `v0.5.5` finale** : 0 erreur `#` hors limites *upstream* (`#Kabyle`), 0 régression sur toutes les suites ci-dessus (`apertium-kab` `d598e54`, `apertium-kab-eng` `83af8c7`), et ajout progressif d'`apertium-regtest` / `testvoc`.
 
 ## 12. Feuille de route (`v0.6+`)
 
@@ -446,14 +451,14 @@ Toute nouvelle règle `.t1x`, `.rlx`, `.lsx` ou `.twol` devrait inclure au moins
 
 Sur le modèle du §7 de la *Spécification de collation kabyle v0.8*, cette table distingue ce que la langue kabyle impose de ce que l'architecture Apertium choisit.
 
-| Décision | Type | Justification |
-| --- | --- | --- |
-| Opposition `<el>` vs `<ann>` | Fait morphosyntaxique | Marque structurale du kabyle (sujet postverbal, génitif `n`, prépositions) |
-| Prohibitif asymétrique (`ur + <impf> + imp`) | Fait morphosyntaxique | Aoriste simple exclu à l'impératif négatif (Mettouchi 2018) |
-| Ordre clitique `IO + DO + [DIR]` (enclise / proclise) | Fait morphosyntaxique | Ordre canonique standard ; trait d'union orthographique |
-| Exclusions normatives (`yemken`, `timeṭṭutan` `Dir/LR`, `ʷ` en génération) | Convention normative | Standardisation du générateur `kab_Latn` (distincte du tri de chaînes arbitraires) |
-| Jeu de balises `v0.5.x` gelé avant migration `v0.6` | Convention technique | Stabilisation de la couverture avant refactoring aligné `amazigh-tagset-v1.md` |
-| Ordre `<ann><px>` | Convention d'implémentation | Alignement strict sur les `16` entrées existantes de `apertium-kab.kab.lexd` |
-| `d<pr>` → `<ann>` vs `d<prt>` → `<el>` en `pregen.rlx` | Convention technique | Évite toute collision entre coordination et copule en génération `eng-kab` |
-| Entrée bidix `r="RL"` + repli `DROP` | Convention technique | Contrainte de `lt-trim` qui élague avant `t1x` |
-| Repliement `s/\$ {2,}\^/$ ^/g` dans `modes.xml` | Convention technique | Compense les blancs laissés par `<action/>` vide dans `t1x` sans altérer l'HTML |
+| Décision | Type | Justification | 
+| ----- | ----- | ----- | 
+| Opposition `<el>` vs `<ann>` | Fait morphosyntaxique | Marque structurale du kabyle (sujet postverbal, génitif `n`, prépositions) | 
+| Prohibitif asymétrique (`ur + <impf> + imp`) | Fait morphosyntaxique | Aoriste simple exclu à l'impératif négatif (Mettouchi 2018) | 
+| Ordre clitique `IO + DO + [DIR]` (enclise / proclise) | Fait morphosyntaxique | Ordre canonique standard ; trait d'union orthographique | 
+| Exclusions normatives (`yemken`, `timeṭṭutan` `Dir/LR`, `ʷ` en génération) | Convention normative | Standardisation du générateur `kab_Latn` (distincte du tri de chaînes arbitraires) | 
+| Jeu de balises `v0.5.x` gelé avant migration `v0.6` | Convention technique | Stabilisation de la couverture avant refactoring aligné `amazigh-tagset-v1.md` | 
+| Ordre `<ann><px>` | Convention d'implémentation | Alignement strict sur les `16` entrées existantes de `apertium-kab.kab.lexd` | 
+| `d<pr>` → `<ann>` vs `d<prt>` → `<el>` en `pregen.rlx` | Convention technique | Évite toute collision entre coordination et copule en génération `eng-kab` | 
+| Entrée bidix `r="RL"` + repli `DROP` | Convention technique | Contrainte de `lt-trim` qui élague avant `t1x` | 
+| Repliement `s/\$ {2,}\^/$ ^/g` dans `modes.xml` | Convention technique | Compense les blancs laissés par `<action/>` vide dans `t1x` sans altérer l'HTML | 
