@@ -1,8 +1,8 @@
 # Standard de balises Apertium — Famille amazighe (`amazigh-tagset-v1`)
 
-* **Version** : `1.0` (`DRAFT` — socle cible `v0.6` pour `apertium-kab` et les futurs dépôts amazighs)
+* **Version** : `1.1` (`DRAFT` — socle cible `v0.6` pour `apertium-kab` et les futurs dépôts amazighs)
 
-* **Date** : 2026-12-17
+* **Date** : 2026-12-27
 
 * **Auteur** : Athmane Mokraoui
 
@@ -42,13 +42,15 @@
 
 ### 3.1 Nom (`<n>`)
 
-`lemme<n><genre><nombre><état>`
+`lemme<n><genre><nombre><état>[<prn><pos>]`
 
 * **Genre** : `<m>` (masculin) | `<f>` (féminin) | `<mf>` (épicène, si attesté)
 
 * **Nombre** : `<sg>` (singulier) | `<pl>` (pluriel) | `<sp>` (singulier/pluriel identiques)
 
 * **État** : `<el>` (état libre, *addad ilelli*, valeur par défaut) | `<ann>` (état d'annexion, *addad amaruz*)
+
+* **Possessif nominal (optionnel)** : placé **après** l'état d'annexion (`<ann><prn><pos>`, aligné sur `apertium-kab.kab.lexd` où `<ann><px>` est attesté `16` fois contre `0` pour `<px><ann>`, ex. `ameltaɣ<n><m><pl><ann><px><p3><sg>:yimeltaɣen-is` en `v0.5.x`).
 
 * **Optionnel (classes lexicales internes, non exposées en sortie bilingue)** : invariabilité (`N_INV`), alternances (`N_M_WA`, `N_M_ALT`), collectif (`<coll>`).
 
@@ -80,9 +82,9 @@ Exemples :
 
 * **Personne** : `<p1>` | `<p2>` | `<p3>`
 
-* **Genre** : `<m>` | `<f>` | `<mf>` *(pour `p1.sg`, `p1.pl`, `p2.sg` selon la langue)*
-
 * **Nombre** : `<sg>` | `<pl>`
+
+* **Genre** : `<m>` | `<f>` | `<mf>` *(pour `p1.sg`, `p1.pl`, `p2.sg` selon la langue)*
 
 * **Dérivation (optionnel)** : `<caus>` (causatif `s-`/`ss-`), `<pass>` (passif `ttw-`/`ttu-`), `<recip>` (réciproque `m-`/`n-`).
 
@@ -104,7 +106,7 @@ Exemples :
 
 ## 4. Règles d'accord inter-langues (pour `kab`, `zgh`, `shi`, `shy`, `rif`, `tzm`)
 
-1. **Ordre fixe des balises** : pour les verbes, toujours **`POS → type → thème/mode → personne → nombre → genre`** (ex. `<vblex><actv><pret><p3><sg><f>`, aligné sur `apertium-kab@cee2dba`) ; pour les noms, **`POS → genre → nombre → état`** (ex. `<n><f><sg><ann>`). Un ordre identique permet de partager des règles `CG-3` et des patrons `.rtx` entre paires amazighes (`kab-shy`, `kab-shi`, `zgh-shi`, etc.).
+1. **Ordre fixe des balises** : pour les verbes, toujours **`POS → type → thème/mode → personne → nombre → genre`** (ex. `<vblex><actv><pret><p3><sg><f>`, aligné sur `apertium-kab@cee2dba`) ; pour les noms, **`POS → genre → nombre → état [→ possessif]`** (ex. `<n><f><sg><ann>` ou `<n><m><pl><ann><prn><pos><p3><sg>`). Un ordre identique permet de partager des règles `CG-3` et des patrons `.rtx` entre paires amazighes (`kab-shy`, `kab-shi`, `zgh-shi`, etc.).
 
 2. **Séparation analyse / génération** : les balises internes utilisées pour piloter `.twol` (ex. `N_INV`, `N_M_WA`, `V_PREF_I`, `[+C]`) restent **internes à `.lexd`/`.twol`** et ne fuient jamais vers le dictionnaire bilingue.
 
@@ -114,7 +116,9 @@ Exemples :
 
    * Le lemme interne de référence peut être conservé en latin canonique UTF-8 NFC (ou en néo-tifinagh Unicode IRCAM pour `zgh` selon la préférence du dépôt), avec un **transducteur de translittération sans perte hors casse** pour l'analyse/génération dans l'autre script.
 
-   * **Rejet strict des faux-amis** dans les entrées latines normalisées : `γ` grec → `ɣ`, `ε` grec → `ɛ`, `˚`/`°` → `ʷ`.
+   * **Rejet strict des faux-amis** dans les entrées latines normalisées : `γ` grec → `ɣ` (U+0263), `ε` grec → `ɛ` (U+025B), `ğ` turc (U+011F) ≠ `ǧ` (U+01E7).
+
+   * **Labiovélarisation (`ʷ`, U+02B7)** : dans les langues qui l'utilisent (ex. `shi_Latn`, `zgh_Latn`), `˚`/`°` se normalise en `ʷ`. En revanche, en **génération normative `kab_Latn`** (33 lettres canoniques alignées sur la *Spécification de collation kabyle v0.8*), `ʷ`, `˚` et `°` sont rejetés et signalés ; la spec de collation les traite uniquement en entrée arbitraire (variante tertiaire provisoire de `w`).
 
 ## 5. Table de correspondance `apertium-kab` (`v0.5.x` → `amazigh-tagset-v1`)
 
@@ -127,10 +131,10 @@ Exemples :
 | `<pprs>` | `<pp>` | Renommage direct | 
 | `<prt>` | `<part>` / `<aux>` | Séparer les particules de la copule `d` | 
 | `<prn><obj>` | `<prn><do>` | Renommage direct | 
-| `<iobj>` | `<prn><io>` | Renommage direct | 
+| `<prn><iobj>` | `<prn><io>` | Renommage direct (attesté dans `kab.lexd`, ex. `efk<vblex><impf><p3><sg><m><prn><iobj><p3><pl>:yettak-asen`) | 
 | `<dir>` | `<part><dir>` (+ `<prox>`/`<dist>`) | `<prox>` / `<dist>` déjà présents sur `cee2dba` (séparation ventif / andatif) | 
 | `<dem>` | `<det><dem>` ou `<prn><dem>` | Selon fonction syntaxique (`CG-3`) | 
-| `<px>` | `<prn><pos>` | Renommage direct | 
+| `<px>` | `<prn><pos>` | Renommage direct (conserver l'ordre `<ann><pos>`) | 
 | *(non marqué)* | `<el>` / `<ann>` | Ajout sur `<n>` (`<el>` par défaut) | 
 | *(non marqué)* | `<actv>` / `<stat>` | Ajout sur `<vblex>` via `dev/themes.tsv` | 
 
@@ -162,7 +166,7 @@ Afin d'éviter les confusions d'étiquetage entre langues et écritures (comme `
 
 1. **Un seul cœur morphologique** par langue (`lexd` + `.twol` + `CG-3`) ; le script est branché en entrée (`automorf`) et en sortie (`autogen`) via `modes.xml`.
 
-2. **Labialisation** : `ⴳⵯ` ↔ `gʷ` (ou `gw`), `ⴽⵯ` ↔ `kʷ` (ou `kw`).
+2. **Labialisation** : `ⴳⵯ` ↔ `gʷ` (ou `gw`), `ⴽⵯ` ↔ `kʷ` (ou `kw`) pour les langues qui notent la labiovélarisation (`shi`, `zgh`) ; non applicable à la génération normative `kab_Latn`.
 
 3. **Distinctions sensibles** : `ⵛ`/`c`, `ⵞ`/`č`, `ⵊ`/`j`, `ⴵ`/`ǧ` selon la convention de chaque langue (`kab` vs `zgh`).
 
@@ -178,6 +182,6 @@ Afin d'éviter les confusions d'étiquetage entre langues et écritures (comme `
 | ----- | ----- | ----- | 
 | **Kabyle (`kab`)** | `taqbaylit/*` (verbes, Hunspell, Tatoeba, TM/Weblate), Wikipédia, `Tamazight-NLP` | **Référence active** (`apertium-kab` / `apertium-kab-eng`) | 
 | **Amazighe standard marocain (`zgh`)** | **FLORES+ / OLDI Seed corrigés 2025** (`997` dev, `1 012` devtest, `6 193` Seed), `Tamazight-NLP/IRCAM-CORPUS`, `ircam-conjugations`, `ircam-dglai`, `BSC-LT/MULTI_corpus`, Wikipédia `zgh` | **Très fort** (benchmarks propres + tables de conjugaison) | 
-| **Chleuh / Tachelhit (`shi`)** | `Tashelhit-Tifinagh-Latin-Parallel-Tatoeba-Dataset` (`44.1k`), `English-Tashlhit-Dictionary` (`58.8k`), `mt560` (`15.3k`), **DATASHI** (2026), `Pontoon` / `translatewiki`, Wikipédia `shi` | **Fort** (paire `shi-eng` + tests biscriptaux et normalisation) | 
+| **Chleuh / Tachelhit (`shi`)** | `Tashelhit-Tifinagh-Latin-Parallel-Tatoeba-Dataset` (`44.1k`), `English-Tashlhit-Dictionary` (`58.8k`), `mt560` (`15.3k`), **DATASHI** (2026), `Pontoon` / `translatewiki`, Wikipédia `shi` | **En place** (`apertium-shi` : `50,94 %`, `103/103` tests ; hub `apertium-kab-shi` : `58/58` bout en bout, en ligne sur Render) | 
 | **Rifain / Tarifit (`rif`)** | `tarifit-spanish-public-services`, `tarifit-catalan-public-services`, `tarifit-pbc-corpus`, Tatoeba, Wikipédia `rif` | **Moyen / émergent** (petits bitextes ciblés, bon test `.twol`) | 
 | **Chaoui / Tachawit (`shy`)** | Tatoeba (`shy`), Lingua Libre, Wikipédia `shy` | **Faible en volume**, mais **meilleure proximité** avec `kab` pour un hub `kab-shy` | 
