@@ -163,6 +163,7 @@ Les formes `gʷ`, `kʷ`, `xʷ`, `qʷ` ne sont pas des lettres du noyau. Pour la 
 ```icu
 [normalization on]
 [alternate shifted]
+[maxVariable symbol]
 [strength 4]
 [numericOrdering on]
 &C<č<<<Č
@@ -189,6 +190,7 @@ Une implémentation DOIT appliquer l'intégralité de ces lignes, options compri
   <cr><![CDATA[
     [normalization on]
     [alternate shifted]
+    [maxVariable symbol]
     [strength 4]
     [numericOrdering on]
     &C<č<<<Č
@@ -217,6 +219,7 @@ import icu
 RULES = '''
 [normalization on]
 [alternate shifted]
+[maxVariable symbol]
 [strength 4]
 [numericOrdering on]
 &C<č<<<Č
@@ -274,11 +277,11 @@ Les vecteurs testent le tri. Plusieurs sont des **chaînes artificielles** et au
 | T18 | `r` < `R` < `ṛ` < `Ṛ` | Casse de `r` et `ṛ` |
 | T19 | `an` < `ao` < `ap` < `aq` < `aɣ` | Place de `o` et `p` |
 | T20 | `au` < `av` < `aw` | Place de `v` |
-| T21 | `w` < `ʷ` < `W` | Place de `ʷ` — **à vérifier par test ICU, voir §8** |
+| T21 | `w` < `ʷ` < `W` | Place de `ʷ` (tertiaire) — **PASS (ICU 74.2, voir §8)** |
 | T22 | `agu` < `agʷni` < `agzul` | `ʷ` proche de `w` |
 | T23 | `abrid` < `Abrid` | Minuscule d'abord |
-| T24 | `ass a` < `ass-a` < `assa` < `ass-b` | Espace et trait d'union — **à vérifier par test ICU** |
-| T25 | `a+b` < `ab` | Symbole non ignoré — **à vérifier par test ICU** |
+| T24 | `ass a` < `ass-a` < `assa` < `ass-b` | Espace et trait d'union (quaternaire) — **PASS (ICU 74.2, voir §8)** |
+| T25 | `a+b` < `ab` | Symbole décalé (`[maxVariable symbol]`, quaternaire) — **PASS (ICU 74.2, voir §8)** |
 | T26 | `2` < `9` < `10` < `a` | Tri numérique |
 | T27 | `ḍ` précomposé (U+1E0D) = `d` + U+0323 au niveau de la collation | Normalisation |
 
@@ -310,15 +313,20 @@ Cette section est le cœur de la solidité de la spec. Elle sépare ce que la li
 
 **Écart avec Dallet.** Dallet classe aussi `ẓ` avec `z`. La spec garde `ẓ` distinct.
 
-## 8. Points à vérifier avant publication comme norme
+## 8. Vérification ICU 74.2 / PyICU 2.17 (T21, T24, T25)
 
-La v0.8 n'est pas encore une preuve. Ces trois vecteurs ne se déduisent pas de la règle à l'œil nu et exigent une sortie ICU publiée :
+Les trois vecteurs en suspens de la v0.8 ont été exécutés avec `icu.RuleBasedCollator` sur **ICU 74.2 / PyICU 2.17** (`[strength 4]`, soit `strength=3` dans l'API C ICU indexée à partir de 0) : **3/3 PASS**.
 
-- **T21** : ordre entre deux différences tertiaires, `ʷ` vs casse.
-- **T24** : ordre quaternaire exact entre espace, trait d'union et absence de caractère.
-- **T25** : classification exacte de `+` sous `[alternate shifted]` et poids quaternaire résultant.
+| Cas | Résultat | Clés de tri hexadécimales (`getSortKey`) | Mécanisme vérifié |
+| --- | --- | --- | --- |
+| **T21** (`w` < `ʷ` < `W`) | **PASS** | `w` : `56 01 05 01 05 01 1c 00`<br>`ʷ` : `56 01 05 01 c6 01 1c 00`<br>`W` : `56 01 05 01 e0 01 1c 00` | Différence **tertiaire** exacte : `05` (`w`) < `c6` (`ʷ`) < `e0` (`W`). |
+| **T24** (`ass a` < `ass-a` < `assa` < `ass-b`) | **PASS** | `ass a` : `2a 4e 4e 2a 01 08 01 08 01 1e 04 1c 00`<br>`ass-a` : `2a 4e 4e 2a 01 08 01 08 01 1e 05 0e 1c 00`<br>`assa` : `2a 4e 4e 2a 01 08 01 08 01 1f 00`<br>`ass-b` : `2a 4e 4e 2c 01 08 01 08 01 1e 05 0e 1c 00` | Différence **quaternaire** entre espace (`1e 04 1c`), trait d'union (`1e 05 0e 1c`) et absence de caractère (`1f`) ; différence **primaire** pour `b` (`2c` > `2a`). |
+| **T25** (`a+b` < `ab`) | **PASS** | `a+b` : `2a 2c 01 06 01 06 01 1c 0c 7a 1c 00`<br>`ab` : `2a 2c 01 06 01 06 01 1d 00` | Avec `[maxVariable symbol]`, `+` est décalé sous `[alternate shifted]` et séparé au niveau **quaternaire** (`1c 0c 7a 1c` < `1d`). |
 
-Tant que le script de test et sa sortie sur une version ICU identifiée ne sont pas publiés, la conformité reste déclarative, pas démontrée.
+### Décision explicite sur `maxVariable` (T25)
+
+- **Défaut ICU (`maxVariable=punct`, v0.8 initiale)** : `a+b` < `ab` passe également, mais au niveau **primaire** (`a+b` : `2a 0c 7a 2c 01 07 01 07 01 1e 00` vs `ab` : `2a 2c 01 06 01 06 01 1d 00`), ce qui place `a+b` avant tout mot commençant par `a` + lettre (`aa`…`az`).
+- **Choix retenu (`[maxVariable symbol]`, v0.8.1)** : `+` est traité comme caractère variable décalé au niveau **quaternaire**, afin que `a+b` reste regroupé au voisinage de `ab` conformément à l'intention normative de la v0.8.
 
 ## 9. Sources
 
@@ -377,6 +385,7 @@ La compatibilité avec Dallet ou avec l'ordre INALCO 1998 PEUT être assurée pa
 ## Historique
 
 - **v0.8 (8 décembre 2026)** : fusion. Noyau normatif de la v0.7 (mode unique, tri numérique, symboles non ignorés, ordre total) + appareil critique de la v0.4 (§0bis, §7 faits/conventions, §10 critères, annexes). T21, T24, T25 marqués comme à vérifier par test ICU publié.
+- **v0.8.1 (28 décembre 2026)** : vérification publiée sur **ICU 74.2 / PyICU 2.17** (`T21`, `T24`, `T25` = 3/3 **PASS**, clés `getSortKey` consignées au §8) et ajout explicite de `[maxVariable symbol]` pour classer `+` en différence quaternaire.
 - **v0.7 (8 décembre 2026)** : `ṛ` redevient une lettre distincte après `r` ; alphabet de 33 lettres ; mode unique pour `o p v` ; tri numérique ; symboles précisés ; ordre total ; vecteurs refaits.
 - **v0.6 (8 décembre 2026)** : retour à l'ordre glibc pour `ɛ` (après `a`) et `ɣ` (après `q`).
 - **v0.5 (8 décembre 2026)** : `ɣ` avant `q`, `ɛ` en fin ; `ṛ` variante secondaire de `r`.
