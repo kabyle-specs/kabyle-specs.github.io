@@ -7,7 +7,7 @@
 | Titre | Collation kabyle, écriture latine |
 | Version | 0.8 |
 | Statut | Proposition normative, en discussion. Ni standard publié, ni règle adoptée par CLDR ou ICU |
-| Date | 8 décembre 2026 |
+| Date | 28 décembre 2026 |
 | Auteur | Athmane Mokraoui |
 | Langue | kabyle (`kab`), écriture latine |
 | Licence proposée | CC BY 4.0 |
